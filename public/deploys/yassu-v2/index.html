@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yassupokes · Lävistysstudio Turku</title>
+<meta name="description" content="Rauhallinen lävistysstudio Kupittaalla. Kertakäyttöiset välineet, steriili ympäristö ja aikaa jokaiselle kysymykselle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/deploys/yassu-v2/styles.css">
+</head>
+<body>
+<a class="skip" href="#hinnasto">Siirry hinnastoon</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="wordmark" href="#top">YASSUPOKES</a>
+    <nav aria-label="Päävalikko">
+      <ul class="nav">
+        <li><a href="#hinnasto">Hinnasto</a></li>
+        <li><a href="#tyot">Työt</a></li>
+        <li><a href="#yhteystiedot">Yhteystiedot</a></li>
+      </ul>
+    </nav>
+    <button class="dots" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Avaa valikko">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <p class="mm-eyebrow">Valikko</p>
+  <ul class="mm-list">
+    <li><a href="#hinnasto" data-close>Hinnasto <span>alkaen 15 €</span></a></li>
+    <li><a href="#tyot" data-close>Työt <span>6 kuvaa</span></a></li>
+    <li><a href="#yhteystiedot" data-close>Yhteystiedot <span>Turku</span></a></li>
+  </ul>
+
+  <p class="mm-eyebrow">Valitse ryhmä</p>
+  <div class="mm-cats" role="group" aria-label="Valitse ryhmä">
+    <a href="#kenelle" data-close>Aikuiset</a>
+    <a href="#kenelle" data-close>Lapset</a>
+    <a href="#kenelle" data-close>Intiimialueet</a>
+    <a href="#kenelle" data-close>Erikoistapaukset</a>
+  </div>
+
+  <div class="mm-foot">
+    <a class="btn" href="#hinnasto" data-close>Varaa aika</a>
+    <a href="#">Instagram · @yassupokes</a>
+    <a href="#">Kupittaa, Turku · Ma–La 10–18</a>
+  </div>
+</div>
+
+<main id="top">
+
+  <section class="plate hero reveal-up" aria-labelledby="hero-title">
+    <div class="stack">
+      <p class="eyebrow">Piercing studio · Turku</p>
+      <h1 id="hero-title" class="center">Lävistys, jonka uskaltaa ottaa.</h1>
+      <p class="lede center">Kertakäyttöiset välineet, steriili ympäristö ja aikaa jokaiselle kysymykselle. Kupittaa, Turku.</p>
+
+      <div class="book">
+        <button class="btn" id="bookBtn" aria-expanded="false" aria-controls="bookMenu">
+          Varaa aika
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div class="book-menu" id="bookMenu" data-open="false" role="menu" aria-labelledby="bookBtn">
+          <a href="#kenelle" data-who="aikuiset" role="menuitem">
+            <span>Aikuiset<small>Korvakorut, napa, kulmakarvat, kieli</small></span><b>→</b>
+          </a>
+          <a href="#kenelle" data-who="lapset" role="menuitem">
+            <span>Lapset<small>Huoltajan kanssa, rauhallinen tahti</small></span><b>→</b>
+          </a>
+          <a href="#kenelle" data-who="intiimi" role="menuitem">
+            <span>Intiimialueet<small>Sovitaan aina etukäteen</small></span><b>→</b>
+          </a>
+          <a href="#kenelle" data-who="erikois" role="menuitem">
+            <span>Erikoistapaukset<small>Arvet, rusto, jälkilävistys</small></span><b>→</b>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-media" role="img" aria-label="Kuva 1: Yassupokes työssä">
+      <span class="ph-chip"><span>Kuva 1</span><em>Yassupokes työssä</em></span>
+    </div>
+  </section>
+
+  <section class="plate reveal-up" id="kenelle" aria-labelledby="who-title">
+    <div class="stack" style="gap:18px">
+      <p class="eyebrow">Kenelle</p>
+      <h2 id="who-title" class="center">Valitse se, mikä on sinulle ajankohtainen.</h2>
+    </div>
+    <ul class="who-grid">
+      <li class="who-card"><span class="num">01</span><h3>Aikuiset</h3><p>Korvakorut, napalävistys, kulmakarvat ja kieli.</p></li>
+      <li class="who-card"><span class="num">02</span><h3>Lapset</h3><p>Huoltajan kanssa, rauhallinen tahti ja selkeä jälkihoito.</p></li>
+      <li class="who-card"><span class="num">03</span><h3>Intiimialueet</h3><p>Sovitaan aina etukäteen, ei kiirettä.</p></li>
+      <li class="who-card"><span class="num">04</span><h3>Erikoistapaukset</h3><p>Arvet, rusto, jälkilävistys ja muut erikoistoiveet.</p></li>
+    </ul>
+  </section>
+
+  <section class="plate reveal-up" id="hinnasto-sec" aria-labelledby="price-title">
+    <div class="stack" style="gap:18px">
+      <p class="eyebrow">Hinnasto</p>
+      <h2 id="price-title" class="center">Valitse alue.</h2>
+    </div>
+
+    <div class="pills" role="group" aria-label="Valitse kategoria" id="hinnasto" style="margin-top:32px">
+      <button class="pill" data-cat="korvat" aria-pressed="true">Korvakorut</button>
+      <button class="pill" data-cat="nena" aria-pressed="false">Nenä</button>
+      <button class="pill" data-cat="huulet" aria-pressed="false">Huulet ja suu</button>
+      <button class="pill" data-cat="iho" aria-pressed="false">Iho</button>
+      <button class="pill" data-cat="muut" aria-pressed="false">Muut</button>
+    </div>
+
+    <ul class="grid" id="priceGrid" aria-live="polite"></ul>
+    <p style="margin:26px 0 0;font-size:14px;color:#5F5A56;text-align:center">Hinnat euroina. Uniikit lävistykset ja erikoiskorut sovitaan erikseen.</p>
+  </section>
+
+  <section class="plate reveal-up" id="tyot" aria-labelledby="works-title">
+    <div class="stack" style="gap:18px">
+      <p class="eyebrow">Galleria</p>
+      <h2 id="works-title" class="center">Tehdyt työt</h2>
+    </div>
+
+    <div class="slider" role="region" aria-roledescription="carousel" aria-label="Tehdyt työt">
+      <ul class="slider-track" id="sliderTrack">
+        <li class="slide ph"><span class="ph-chip"><span>Työ 01</span><em>Korvakorut</em></span></li>
+        <li class="slide ph"><span class="ph-chip"><span>Työ 02</span><em>Napalävistys</em></span></li>
+        <li class="slide ph"><span class="ph-chip"><span>Työ 03</span><em>Kulmakarvat</em></span></li>
+        <li class="slide ph"><span class="ph-chip"><span>Työ 04</span><em>Huuli</em></span></li>
+        <li class="slide ph"><span class="ph-chip"><span>Työ 05</span><em>Kieli</em></span></li>
+        <li class="slide ph"><span class="ph-chip"><span>Työ 06</span><em>Korvan rusto</em></span></li>
+      </ul>
+
+      <div class="slider-ui">
+        <button class="arrow" id="prevBtn" type="button" aria-label="Edellinen työ">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 8H3M7 3.5 2.5 8 7 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="counter" aria-live="polite"><b id="curIdx">01</b> / 06</span>
+        <button class="arrow" id="nextBtn" type="button" aria-label="Seuraava työ">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal-up trust-wrap">
+    <div class="trust">
+      <div><small>Jäsenyys</small><strong>APP-prosessissa</strong><span>Hakemus jätetty, odottaa käsittelyä</span></div>
+      <div><small>Välineet</small><strong>Kertakäyttöiset</strong><span>Avataan aina sinun nähden</span></div>
+      <div><small>Tahti</small><strong>Ei kiirettä</strong><span>Aikaa jokaiselle kysymykselle</span></div>
+    </div>
+  </section>
+
+  <section class="plate reveal-up" id="yhteystiedot" aria-labelledby="contact-title">
+    <div class="contact">
+      <div>
+        <p class="eyebrow">Yhteystiedot</p>
+        <h2 id="contact-title" style="margin:16px 0 24px">Tule käymään.</h2>
+        <ul>
+          <li>Itäinen Pitkäkatu 28, 20700 Turku</li>
+          <li>Ma–La 10–18 · Sunnuntai suljettu</li>
+          <li><a href="https://instagram.com/yassupokes" style="text-decoration:underline;text-underline-offset:4px">Instagram · @yassupokes</a></li>
+          <li class="note">Ajanvaraus vain Instagramin DM:llä.</li>
+        </ul>
+        <a class="btn" href="https://instagram.com/yassupokes" style="margin-top:28px">Varaa aika DM:llä</a>
+      </div>
+      <div class="map-wrap">
+        <div id="map" class="map" role="img" aria-label="Kartta: Itäinen Pitkäkatu 28, Turku"></div>
+        <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Yassupokes+It%C3%A4inen+Pitk%C3%A4katu+28+Turku" target="_blank" rel="noopener">Avaa Google Mapsissa →</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div>
+      <div class="wordmark" style="font-size:15px;color:#FDFDFD">YASSUPOKES</div>
+      <p style="margin:12px 0 0;font-size:14px;color:#A8A49C">Piercing studio · Turku, Suomi</p>
+    </div>
+    <div>
+      <h3>Sivusto</h3>
+      <ul><li><a href="#hinnasto">Hinnasto</a></li><li><a href="#kenelle">Kenelle</a></li><li><a href="#yhteystiedot">Yhteystiedot</a></li></ul>
+    </div>
+    <div>
+      <h3>Yhteystiedot</h3>
+      <ul><li><a href="#">Instagram</a></li><li><a href="#">Sähköposti</a></li><li><a href="#">Osoite</a></li></ul>
+    </div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 Yassupokes</span><span>Suomi / EN</span></div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DATA = {
+  korvat: {
+    items: [
+      ['Ear lobe', '1 kpl 15 € · 2 kpl 25 €', '15 €'],
+      ['Cartilage', '1 kpl 30 € · 2 kpl 50 €', '30 €'],
+      ['Industrial', '', '50 €']
+    ]
+  },
+  nena: {
+    items: [
+      ['Nose', '1 kpl 35 € · 2 kpl 60 €', '35 €'],
+      ['Bridge', '', '35 €'],
+      ['Septum', '', '35 €']
+    ]
+  },
+  huulet: {
+    items: [
+      ['Tongue', '', '40 €'],
+      ['Lips', '1 kpl 30 € · 2 kpl 50 €', '30 €'],
+      ['Smiley / Tongue web', '', '25 €']
+    ]
+  },
+  iho: {
+    items: [
+      ['Dermal', '1 kpl 50 € · 2 kpl 90 €', '50 €'],
+      ['Eyebrow', '1 kpl 30 € · 2 kpl 50 €', '30 €'],
+      ['Belly', '', '35 €'],
+      ['Nipples', '1 kpl 40 € · 2 kpl 70 €', '40 €']
+    ]
+  },
+  muut: {
+    items: [
+      ['Jewelry with diamond / colors', 'Per kpl', '5 €'],
+      ['Unique piercings', 'Send a message', 'sovitaan']
+    ]
+  }
+};
+
+const grid = document.getElementById('priceGrid');
+const pills = [...document.querySelectorAll('.pill')];
+
+function render(cat){
+  grid.innerHTML = '';
+  const d = DATA[cat];
+  d.items.forEach(([name, desc, price], i) => {
+    const li = document.createElement('li');
+    li.className = 'card reveal';
+    li.style.animationDelay = (i * 45) + 'ms';
+    li.innerHTML =
+      '<div class="top"><span class="num">' + String(i + 1).padStart(2, '0') + '</span><span class="num">→</span></div>' +
+      '<h3></h3><p></p><div class="price"></div>';
+    li.querySelector('h3').textContent = name;
+    li.querySelector('p').textContent = desc;
+    li.querySelector('.price').textContent = price;
+    grid.appendChild(li);
+  });
+}
+
+pills.forEach(p => p.addEventListener('click', () => {
+  pills.forEach(x => x.setAttribute('aria-pressed', String(x === p)));
+  render(p.dataset.cat);
+}));
+
+// booking dropdown
+const bookBtn = document.getElementById('bookBtn');
+const bookMenu = document.getElementById('bookMenu');
+function setMenu(open){
+  bookMenu.dataset.open = String(open);
+  bookBtn.setAttribute('aria-expanded', String(open));
+}
+bookBtn.addEventListener('click', e => { e.stopPropagation(); setMenu(bookMenu.dataset.open !== 'true'); });
+document.addEventListener('click', e => { if (!bookMenu.contains(e.target) && e.target !== bookBtn) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+bookMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+// mobile menu: three dots fold into a cross, the screen fills from the button
+const menuBtn = document.getElementById('menuBtn');
+const mm = document.getElementById('mobileMenu');
+function setMobileMenu(open){
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.setAttribute('aria-label', open ? 'Sulje valikko' : 'Avaa valikko');
+  mm.classList.toggle('open', open);
+  mm.setAttribute('aria-hidden', String(!open));
+  document.body.classList.toggle('locked', open);
+}
+menuBtn.addEventListener('click', () => setMobileMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+mm.querySelectorAll('[data-close]').forEach(a => a.addEventListener('click', () => setMobileMenu(false)));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMobileMenu(false); });
+
+// work slider: scroll-snap track, arrow buttons, live counter
+const track = document.getElementById('sliderTrack');
+if (track) {
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const curIdx = document.getElementById('curIdx');
+  const slides = [...track.children];
+  const step = () => Math.round(slides[0].getBoundingClientRect().width + 16);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const go = dir => track.scrollBy({ left: dir * step(), behavior: calm.matches ? 'auto' : 'smooth' });
+  let t;
+  function sync() {
+    const i = Math.min(slides.length - 1, Math.round(track.scrollLeft / step()));
+    // "01 / 06" on phones, "01–03 / 06" when several slides share the screen
+    const visible = Math.max(1, Math.floor((track.clientWidth + 16) / step()));
+    const last = Math.min(slides.length, i + visible);
+    const pad = n => String(n).padStart(2, '0');
+    curIdx.textContent = visible > 1 ? pad(i + 1) + '–' + pad(last) : pad(i + 1);
+    prevBtn.disabled = track.scrollLeft <= 2;
+    nextBtn.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+  }
+  prevBtn.addEventListener('click', () => go(-1));
+  nextBtn.addEventListener('click', () => go(1));
+  track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(sync, 70); }, { passive: true });
+  addEventListener('resize', sync);
+  sync();
+}
+
+// reveal on scroll
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal-up').forEach(el => io.observe(el));
+
+render('korvat');
+
+// map: Leaflet + CARTO light tiles, brand pin, scroll wheel left to the page
+(function(){
+  const el = document.getElementById('map');
+  if (!el || !window.L) return;
+  const lmap = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView([60.44545, 22.27849], 16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap', maxZoom: 19
+  }).addTo(lmap);
+  const icon = L.divIcon({ className: '', html: '<div class="map-pin"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+  L.marker([60.44545, 22.27849], { icon, title: 'Yassupokes' }).addTo(lmap);
+})();
+</script>
+</body>
+</html>
