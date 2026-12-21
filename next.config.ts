@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
         destination: "/deploys/yassu-v2/index.html",
       },
       {
+        source: "/deploys/yassu-v3",
+        destination: "/deploys/yassu-v3/index.html",
+      },
+      {
         source: "/deploys/yassu-brief",
         destination: "/deploys/yassu-brief/index.html",
       },

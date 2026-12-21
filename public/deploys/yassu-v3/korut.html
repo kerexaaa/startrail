@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korut · Yassupokes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/deploys/yassu-v3/style.css">
+</head>
+<body>
+<aside class="side" id="side">
+  <button class="burger" id="burger" type="button" aria-label="Valikko" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+  <nav class="nav" id="nav" aria-label="Valikko">
+    <a href="/deploys/yassu-v3/index.html">Etusivu</a>
+    <a href="/deploys/yassu-v3/hinnasto.html">Hinnasto</a>
+    <a href="/deploys/yassu-v3/lapset.html">Lapset</a>
+    <a href="/deploys/yassu-v3/ika.html">Ikä</a>
+    <a href="/deploys/yassu-v3/korut.html" aria-current="page">Korut</a>
+    <a href="/deploys/yassu-v3/hyvaa-tietaa.html">Hyvää tietää</a>
+    <a href="/deploys/yassu-v3/tietoja.html">Tietoja meistä</a>
+    <a href="/deploys/yassu-v3/kuvat.html">Kuvat</a>
+    <a href="/deploys/yassu-v3/sijainti.html">Sijainti</a>
+    <a href="/deploys/yassu-v3/somet.html">Somet</a>
+    <a href="/deploys/yassu-v3/arvostelut.html">Arvostelut</a>
+  </nav>
+  <span class="brand">Yassupokes</span>
+</aside>
+<main class="content">
+
+<h2>Korut</h2>
+<p class="lead">Korut valitaan yhdessä.</p>
+<p>Timantti- ja värikorut ovat 5 € / kpl. Voit myös kysyä, mitä koruja valikoimasta löytyy juuri nyt.</p>
+<div class="note">Korun vaihdon ja omien korujen tuonnin ehdot täydennetään tähän.</div>
+<a class="back" href="/deploys/yassu-v3/index.html">← Etusivulle</a>
+</main>
+
+<script>
+  const side = document.getElementById('side');
+  const burger = document.getElementById('burger');
+  const isMobile = () => window.innerWidth <= 820;
+  function sync() {
+    if (isMobile()) side.classList.remove('collapsed'); else side.classList.remove('open');
+    burger.setAttribute('aria-expanded', String(isMobile() ? side.classList.contains('open') : !side.classList.contains('collapsed')));
+  }
+  burger.addEventListener('click', () => {
+    if (isMobile()) side.classList.toggle('open'); else side.classList.toggle('collapsed');
+    sync();
+  });
+  window.addEventListener('resize', sync);
+  sync();
+  document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => {
+    side.classList.remove('open');
+    sync();
+  }));
+</script>
+</body>
+</html>

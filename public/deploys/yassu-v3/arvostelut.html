@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arvostelut · Yassupokes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/deploys/yassu-v3/style.css">
+</head>
+<body>
+<aside class="side" id="side">
+  <button class="burger" id="burger" type="button" aria-label="Valikko" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+  <nav class="nav" id="nav" aria-label="Valikko">
+    <a href="/deploys/yassu-v3/index.html">Etusivu</a>
+    <a href="/deploys/yassu-v3/hinnasto.html">Hinnasto</a>
+    <a href="/deploys/yassu-v3/lapset.html">Lapset</a>
+    <a href="/deploys/yassu-v3/ika.html">Ikä</a>
+    <a href="/deploys/yassu-v3/korut.html">Korut</a>
+    <a href="/deploys/yassu-v3/hyvaa-tietaa.html">Hyvää tietää</a>
+    <a href="/deploys/yassu-v3/tietoja.html">Tietoja meistä</a>
+    <a href="/deploys/yassu-v3/kuvat.html">Kuvat</a>
+    <a href="/deploys/yassu-v3/sijainti.html">Sijainti</a>
+    <a href="/deploys/yassu-v3/somet.html">Somet</a>
+    <a href="/deploys/yassu-v3/arvostelut.html" aria-current="page">Arvostelut</a>
+  </nav>
+  <span class="brand">Yassupokes</span>
+</aside>
+<main class="content">
+
+<h2>Arvostelut</h2>
+<p class="lead">5,0 <span class="star">★</span> · 12 Google-arvostelua</p>
+<p>Kaikki 12 arvostelua ovat viidellä tähdellä.</p>
+<div class="reviews">
+<article class="review"><header><b>Jenna Puisto</b><span class="stars" aria-label="5 / 5">★★★★★</span><span class="when">kuukausi sitten</span></header><p>Otin kulman, medusan ja nännit samalta istumalta ja paras kokemus ikinä mistään lävistysliikkeestä, yassu on ihana ja helposti lähestyttävä ja huomioi asiakkaan todella upeasti! Ei voi muuta kuin suositella! &lt;3</p></article>
+<article class="review"><header><b>Emmi Alina</b><span class="stars" aria-label="5 / 5">★★★★★</span><span class="when">3 viikkoa sitten</span></header><p>Todella Lämmin vastaanotto, ihana lävistäjä joka kertoo mitä tekee ja milloin, joka myös vähensi jännitystä paljon!! Rehellisesti paras kokemus tähän mennessä lävistystä ottaessa.💗💗💗💗 …</p></article>
+<article class="review"><header><b>Nelli Hämeenheimo</b><span class="stars" aria-label="5 / 5">★★★★★</span><span class="when">kuukausi sitten</span></header><p>Lämmin vastaanotto, ammattitaitoinen sekä kertoi vaihe vaiheelta mitä tekee, joka vähensi jännitystä huomattavasti!🙏🏼 Iso kiitos❤️ …</p></article>
+<article class="review"><header><b>erfan hemmat</b><span class="stars" aria-label="5 / 5">★★★★★</span><span class="when">kuukausi sitten</span></header><p>Molempien nännilävistysten ottaminen sujui todella hyvin! Kaikki tehtiin huolellisesti, ammattitaitoisesti ja varmalla otteella. Lävistykset paranivat vieläpä paljon nopeammin kuin odotin. Olen todella tyytyväinen lopputulokseen – täysi 10/10! Vahva suositus! ❤️</p></article>
+<article class="review"><header><b>Irene Pellonperä</b><span class="stars" aria-label="5 / 5">★★★★★</span><span class="when">kuukausi sitten</span></header><p>Tilat on aina siistit ja asiakaspalvelu on mahtavaa. Suosittelen vahvasti❤️ jälkihoito ohjeet on selkeet. Kulmakorun vaihto asiat myös sujunut hyvin. Ei ole tullut mitään ongelmia lävistyksen paranemisessa.</p></article>
+</div>
+<p class="note">Tässä näkyvät 5 arvostelua. Kaikki 12 löydät Google Mapsista.</p>
+<p style="margin-top:18px"><a class="cta" href="https://maps.app.goo.gl/2NY6sysBkHRWoeXq5" target="_blank" rel="noopener">Katso kaikki Google Mapsissa</a></p>
+<a class="back" href="/deploys/yassu-v3/index.html">← Etusivulle</a>
+</main>
+
+<script>
+  const side = document.getElementById('side');
+  const burger = document.getElementById('burger');
+  const isMobile = () => window.innerWidth <= 820;
+  function sync() {
+    if (isMobile()) side.classList.remove('collapsed'); else side.classList.remove('open');
+    burger.setAttribute('aria-expanded', String(isMobile() ? side.classList.contains('open') : !side.classList.contains('collapsed')));
+  }
+  burger.addEventListener('click', () => {
+    if (isMobile()) side.classList.toggle('open'); else side.classList.toggle('collapsed');
+    sync();
+  });
+  window.addEventListener('resize', sync);
+  sync();
+  document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => {
+    side.classList.remove('open');
+    sync();
+  }));
+</script>
+</body>
+</html>
