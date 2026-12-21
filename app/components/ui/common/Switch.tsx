@@ -15,6 +15,9 @@ export default function Switch({ label, checked, onChange }: SwitchProps) {
       </span>
       <button
         type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
         onClick={onChange}
         className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer outline-none ${
           checked ? "bg-blue-500" : "bg-white/20"

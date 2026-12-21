@@ -1,5 +1,6 @@
 import { DEFAULT_TRANSITION_DURATION } from "../../../constants/index";
 import { usePlanetStore } from "@/app/states/usePlanetStore";
+import { useUIStore } from "@/app/states/useUIStore";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useBodyInfo } from "@/app/hooks/useBodyInfo";
@@ -137,9 +138,11 @@ export default function BodyInfo() {
                   </div>
                   <Button
                     className="w-full mt-5 py-3 bg-white/10 hover:bg-white/20 active:bg-white/20 text-white font-medium rounded-xl transition-all"
-                    onClick={() => {}}
+                    onClick={() =>
+                      useUIStore.getState().setIsInfoOpen(true)
+                    }
                   >
-                    View Full Data (later)
+                    Learn more
                   </Button>
                 </div>
               </motion.div>

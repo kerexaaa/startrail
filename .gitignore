@@ -46,6 +46,9 @@ yarn-error.log*
 next-env.d.ts
 .idea
 
+# graphify knowledge graph (build artifact)
+/graphify-out/
+AGENTS.md
+
 # json
-package-lock.json
 mockDataMoons.json

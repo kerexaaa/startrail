@@ -7,6 +7,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  if (error) console.error("Global error:", error);
   return (
     <html>
       <body

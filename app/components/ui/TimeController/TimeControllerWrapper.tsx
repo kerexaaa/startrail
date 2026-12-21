@@ -17,6 +17,7 @@ export default function TimeControllerWrapper() {
         {isMobileTimeControllerOpen && (
           <>
             <motion.div
+              aria-hidden="true"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}

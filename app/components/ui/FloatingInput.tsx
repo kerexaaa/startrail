@@ -64,20 +64,22 @@ export default function FloatingInput({
           id={id}
           type="text"
         />
-        <div
+        <button
+          type="button"
+          aria-label="Toggle options"
+          aria-expanded={isOpen}
           onClick={(e) => {
             e.stopPropagation();
-            // inputRef.current?.focus();
             onToggle();
           }}
-          className={`flex justify-center items-center hover:bg-white/10 active:bg-white/20 active:scale-95 transition-all rounded-full cursor-pointer p-3 absolute right-0 lg:right-3 user-select-none ${id === "input-from" ? "top-0 lg:top-3" : "bottom-0 lg:bottom-3"}`}
+          className={`flex justify-center items-center hover:bg-white/10 active:bg-white/20 active:scale-95 transition-all rounded-full cursor-pointer p-3 absolute right-0 lg:right-3 user-select-none bg-transparent border-0 ${id === "input-from" ? "top-0 lg:top-3" : "bottom-0 lg:bottom-3"}`}
         >
           <Icon
             src={dropdownIcon}
-            alt="Input icon"
+            alt="Toggle options"
             className={`${isOpen ? "rotate-180" : ""} transition-transform duration-200`}
           />
-        </div>
+        </button>
       </div>
 
       <Dropdown

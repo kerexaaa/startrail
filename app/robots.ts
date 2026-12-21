@@ -5,7 +5,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: "/deploys/",
     },
     sitemap: "https://startrail.codes/sitemap.xml",
   };

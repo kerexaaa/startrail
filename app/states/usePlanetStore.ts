@@ -62,7 +62,8 @@ export const usePlanetStore = create<PlanetStore>()(
         })),
       unregisterPlanetRef: (name) =>
         set((state) => {
-          const { [name]: _, ...rest } = state.planetRefs;
+          const rest = { ...state.planetRefs };
+          delete rest[name];
           return { planetRefs: rest };
         }),
 

@@ -9,7 +9,7 @@ export default function MobileFreecamController() {
   const tempY = useMemo(() => new THREE.Vector3(), []);
   const tempZ = useMemo(() => new THREE.Vector3(), []);
   const movementVector = useMemo(() => new THREE.Vector3(), []);
-  const currentVelocity = useMemo(() => new THREE.Vector2(0, 0), []);
+  const currentVelocity = useRef(new THREE.Vector2(0, 0));
   const currentVelocityVertical = useRef(0);
   const targetRotation = useRef(new THREE.Vector2(0, 0));
   const rotationInitialized = useRef(false);
@@ -92,8 +92,16 @@ export default function MobileFreecamController() {
     const targetY = joystickDelta ? joystickDelta.y : 0;
     const targetVertical = joystickVertical || 0;
 
-    currentVelocity.x = THREE.MathUtils.lerp(currentVelocity.x, targetX, 0.1);
-    currentVelocity.y = THREE.MathUtils.lerp(currentVelocity.y, targetY, 0.1);
+    currentVelocity.current.x = THREE.MathUtils.lerp(
+      currentVelocity.current.x,
+      targetX,
+      0.1,
+    );
+    currentVelocity.current.y = THREE.MathUtils.lerp(
+      currentVelocity.current.y,
+      targetY,
+      0.1,
+    );
     currentVelocityVertical.current = THREE.MathUtils.lerp(
       currentVelocityVertical.current,
       targetVertical,
@@ -101,8 +109,8 @@ export default function MobileFreecamController() {
     );
 
     if (
-      Math.abs(currentVelocity.x) < 0.001 &&
-      Math.abs(currentVelocity.y) < 0.001 &&
+      Math.abs(currentVelocity.current.x) < 0.001 &&
+      Math.abs(currentVelocity.current.y) < 0.001 &&
       Math.abs(currentVelocityVertical.current) < 0.001
     )
       return;
@@ -116,8 +124,8 @@ export default function MobileFreecamController() {
 
     movementVector
       .copy(tempZ)
-      .multiplyScalar(currentVelocity.y)
-      .addScaledVector(tempX, currentVelocity.x)
+      .multiplyScalar(currentVelocity.current.y)
+      .addScaledVector(tempX, currentVelocity.current.x)
       .addScaledVector(tempY, currentVelocityVertical.current)
       .multiplyScalar(speed);
 

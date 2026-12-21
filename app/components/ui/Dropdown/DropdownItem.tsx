@@ -46,7 +46,10 @@ export default function DropdownItem({
 
       {hasMoons && (
         <>
-          <div
+          <button
+            type="button"
+            aria-label={`Toggle moons of ${option}`}
+            aria-expanded={isExpanded}
             onClick={(e) => {
               e.stopPropagation();
               setExpandedOption(isExpanded ? null : option);
@@ -60,7 +63,7 @@ export default function DropdownItem({
                 isExpanded ? "rotate-180" : ""
               } transition-transform duration-200`}
             />
-          </div>
+          </button>
 
           <AnimatePresence initial={false}>
             {isExpanded && (

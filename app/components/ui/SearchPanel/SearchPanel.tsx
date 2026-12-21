@@ -35,6 +35,7 @@ export default function SearchPanel({
     <div>
       {!isDesktop && !isRouteActive && (
         <motion.div
+          aria-hidden="true"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -56,12 +57,14 @@ export default function SearchPanel({
         }`}
       >
         {!isDesktop && (
-          <div
-            className="ml-1 cursor-pointer p-3 button-hologram-hover rounded-full relative shrink-0"
+          <button
+            type="button"
+            aria-label="Close search"
+            className="ml-1 cursor-pointer p-3 button-hologram-hover rounded-full relative shrink-0 bg-transparent border-0 text-inherit"
             onClick={() => setMobileSearchOpen(!isMobileSearchOpen)}
           >
             <Icon src={closeIcon} alt="Close" />
-          </div>
+          </button>
         )}
         <div className="flex flex-col gap-4 flex-1 w-full">
           <FloatingInput
@@ -93,12 +96,14 @@ export default function SearchPanel({
             To...
           </FloatingInput>
         </div>
-        <div
-          className="mr-1 lg:mr-5 cursor-pointer p-3 button-hologram-hover rounded-full relative active:bg-white/20 active:scale-95 transition-all"
+        <button
+          type="button"
+          aria-label="Swap origin and destination"
+          className="mr-1 lg:mr-5 cursor-pointer p-3 button-hologram-hover rounded-full relative active:bg-white/20 active:scale-95 transition-all bg-transparent border-0 text-inherit"
           onClick={handleSwap}
         >
           <Icon src={swapIcon} alt="Swap" />
-        </div>
+        </button>
       </motion.div>
       <TelescopeData
         fromValue={fromValue}

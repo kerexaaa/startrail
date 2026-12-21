@@ -1,38 +1,19 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  async rewrites() {
-    return [
-      {
-        source: "/deploys/yassu-v1",
-        destination: "/deploys/yassu-v1/index.html",
-      },
-      {
-        source: "/deploys/yassu-v2",
-        destination: "/deploys/yassu-v2/index.html",
-      },
-      {
-        source: "/deploys/yassu-v3",
-        destination: "/deploys/yassu-v3/index.html",
-      },
-      {
-        source: "/deploys/yassu-brief",
-        destination: "/deploys/yassu-brief/index.html",
-      },
-    ];
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  {
+    key: "Permissions-Policy",
+    // geolocation is required for the "Sky / Telescope" mode (user position).
+    value: "camera=(), microphone=(), geolocation=(self)",
   },
+];
+
+const nextConfig: NextConfig = {
   async headers() {
-    return [
-      {
-        source: "/deploys/:path*",
-        headers: [
-          {
-            key: "X-Robots-Tag",
-            value: "noindex, nofollow",
-          },
-        ],
-      },
-    ];
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
 

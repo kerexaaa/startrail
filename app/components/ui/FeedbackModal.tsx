@@ -44,7 +44,7 @@ export default function FeedbackModal() {
       setIsFeedbackOpen(false);
       setMessage("");
       setContact("");
-    } catch (error) {
+    } catch {
       toast.error("Failed to send feedback. Please try again later.");
     } finally {
       setIsSubmitting(false);
@@ -56,6 +56,7 @@ export default function FeedbackModal() {
       {isFeedbackOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto p-4">
           <motion.div
+            aria-hidden="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -64,6 +65,9 @@ export default function FeedbackModal() {
           />
 
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="feedback-title"
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -85,7 +89,10 @@ export default function FeedbackModal() {
 
             <div className="p-6 lg:p-8 flex flex-col gap-5">
               <div className="shrink-0 pb-2 border-b border-white/10 pr-12">
-                <h2 className="text-xl lg:text-2xl font-bold tracking-wider">
+                <h2
+                  id="feedback-title"
+                  className="text-xl lg:text-2xl font-bold tracking-wider"
+                >
                   Send Feedback
                 </h2>
               </div>
@@ -93,9 +100,12 @@ export default function FeedbackModal() {
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1 relative">
                   <label className="text-sm text-gray-300">Type</label>
-                  <div
+                  <button
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded={isDropdownOpen}
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg p-3 outline-none hover:border-white/30 transition-colors cursor-pointer flex justify-between items-center"
+                    className="w-full bg-white/5 border border-white/10 rounded-lg p-3 outline-none hover:border-white/30 transition-colors cursor-pointer flex justify-between items-center text-left text-inherit"
                   >
                     <span>{type}</span>
                     <Icon
@@ -103,10 +113,12 @@ export default function FeedbackModal() {
                       alt="Toggle"
                       className={`${isDropdownOpen ? "rotate-180" : ""} transition-transform duration-200`}
                     />
-                  </div>
+                  </button>
                   <AnimatePresence>
                     {isDropdownOpen && (
                       <motion.div
+                        role="listbox"
+                        aria-label="Feedback type"
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
@@ -114,18 +126,21 @@ export default function FeedbackModal() {
                         className="absolute z-50 top-[calc(100%+8px)] w-full flex flex-col bg-[#050505]/95 backdrop-blur-xl border border-white/10 shadow-2xl overflow-hidden rounded-lg"
                       >
                         {feedbackTypes.map((fbType) => (
-                          <div
+                          <button
                             key={fbType}
+                            type="button"
+                            role="option"
+                            aria-selected={type === fbType}
                             onClick={() => {
                               setType(fbType);
                               setIsDropdownOpen(false);
                             }}
-                            className={`p-3 cursor-pointer hover:bg-white/10 transition-colors text-base ${
+                            className={`p-3 text-left cursor-pointer hover:bg-white/10 transition-colors text-base ${
                               type === fbType ? "bg-white/5" : ""
                             }`}
                           >
                             {fbType}
-                          </div>
+                          </button>
                         ))}
                       </motion.div>
                     )}
@@ -134,10 +149,13 @@ export default function FeedbackModal() {
 
                 <div className="flex flex-col gap-1">
                   <div className="flex justify-between items-center text-gray-300">
-                    <label className="text-sm">Message *</label>
+                    <label htmlFor="feedback-message" className="text-sm">
+                      Message *
+                    </label>
                     <span className="text-xs">{message.length}/300</span>
                   </div>
                   <textarea
+                    id="feedback-message"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="What's on your mind?"
@@ -150,10 +168,13 @@ export default function FeedbackModal() {
 
                 <div className="flex flex-col gap-1">
                   <div className="flex justify-between items-center text-gray-300">
-                    <label className="text-sm">Contact (Optional)</label>
+                    <label htmlFor="feedback-contact" className="text-sm">
+                      Contact (Optional)
+                    </label>
                     <span className="text-xs">{contact.length}/100</span>
                   </div>
                   <input
+                    id="feedback-contact"
                     type="text"
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}

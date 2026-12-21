@@ -35,6 +35,7 @@ export default function InfoModal() {
       {isInfoOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto p-4">
           <motion.div
+            aria-hidden="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -43,6 +44,9 @@ export default function InfoModal() {
           />
 
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="info-title"
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -62,7 +66,7 @@ export default function InfoModal() {
             />
 
             <div className="shrink-0 p-5 lg:p-8 pb-4 border-b border-white/10 pr-16">
-              <h2 className="text-2xl lg:text-3xl font-bold mb-1 tracking-wider">
+              <h2 id="info-title" className="text-2xl lg:text-3xl font-bold mb-1 tracking-wider">
                 Startrail
               </h2>
               <div className="text-base lg:text-xl text-blue-300 font-medium">

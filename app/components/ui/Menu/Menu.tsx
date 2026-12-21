@@ -14,6 +14,7 @@ export default function Menu() {
   return (
     <>
       <motion.div
+        aria-hidden="true"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -21,6 +22,9 @@ export default function Menu() {
         className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 cursor-pointer"
       />
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Startrail menu"
         initial={{ opacity: 0, scale: 0.95, y: -30, x: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: -30, x: 30 }}

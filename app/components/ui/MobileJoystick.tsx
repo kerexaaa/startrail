@@ -59,8 +59,8 @@ function BaseJoystick({
     if (containerRef.current) {
       try {
         containerRef.current.releasePointerCapture(e.pointerId);
-      } catch (err) {
-        //maybe then add trace here?
+      } catch {
+        // ignore: pointer capture may already have been released
       }
     }
   };
