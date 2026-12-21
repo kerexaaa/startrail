@@ -134,7 +134,7 @@ export const BODY_DATA: Record<string, BodyDataType> = {
     temp: "-179 °C",
     fact: "The only moon in the Solar System with a dense atmosphere and liquid lakes.",
     description:
-      "Titan is the largest moon of Saturn and an extraordinary world enveloped in a thick, hazy atmosphere rich in nitrogen and organics. It is the only place besides Earth known to have stable bodies of liquid on its surface—though its lakes and seas are filled with liquid methane and ethane, not water.",
+      "Titan is the largest moon of Saturn and an extraordinary world enveloped in a thick, hazy atmosphere rich in nitrogen and organics. It is the only place besides Earth known to have stable bodies of liquid on its surface, though its lakes and seas are filled with liquid methane and ethane, not water.",
   },
   Phobos: {
     type: "Martian Moon",
@@ -182,7 +182,7 @@ export const BODY_DATA: Record<string, BodyDataType> = {
     temp: "-230 °C",
     fact: "Was classified as the ninth planet from 1930 until its reclassification as a dwarf planet in 2006.",
     description:
-      "Pluto is a dwarf planet in the Kuiper Belt, a ring of icy bodies beyond Neptune. Despite its small size—smaller than Earth's Moon—Pluto has a complex surface with nitrogen ice plains, towering water-ice mountains, and a thin atmosphere that expands and contracts as it moves along its highly eccentric orbit. NASA's New Horizons flyby in 2015 revealed a stunningly diverse and geologically active world.",
+      "Pluto is a dwarf planet in the Kuiper Belt, a ring of icy bodies beyond Neptune. Despite its small size (smaller than Earth's Moon), Pluto has a complex surface with nitrogen ice plains, towering water-ice mountains, and a thin atmosphere that expands and contracts as it moves along its highly eccentric orbit. NASA's New Horizons flyby in 2015 revealed a stunningly diverse and geologically active world.",
   },
 };
 

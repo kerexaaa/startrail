@@ -39,7 +39,7 @@ export default function GlobalError({
           }}
         >
           <h2 style={{ fontSize: "24px", fontWeight: "bold", margin: "0 0 16px 0" }}>
-            💥 Critical System Failure
+            Critical system failure
           </h2>
           <p style={{ color: "rgba(255, 255, 255, 0.7)", margin: "0 0 24px 0" }}>
             A fatal error occurred. Please reload the page.

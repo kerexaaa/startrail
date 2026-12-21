@@ -1,50 +1,50 @@
-# 🌌 Startrail — Interactive 3D Solar System
+# Startrail: Interactive 3D Solar System
 
-An interactive, astronomically accurate **3D Solar System** that runs in the browser — no install, no sign-up. Fly between planets, focus on a body and read real ephemeris data (distance, light travel time, signal ping, azimuth/altitude, constellation), or find out when a planet is visible from your own rooftop.
+An interactive 3D Solar System in the browser. No install, no sign-up. Fly between planets, focus on a body, and read real ephemeris data (distance, light travel time, signal ping, azimuth and altitude, constellation), or check whether a planet is visible from where you are right now.
 
-> **[Live demo → startrail.codes](https://startrail.codes/)**
+**[Live demo: startrail.codes](https://startrail.codes/)**
 
-![Startrail tracking Earth → Mars: real light-time, signal ping, relative speed and distance](docs/screenshots/telemetry.png)
+![Startrail tracking Earth to Mars: real light-time, signal ping, relative speed and distance](docs/screenshots/telemetry.png)
 
 <p align="center">
-  <img src="docs/screenshots/home-desktop.png" width="62%" alt="Startrail solar system view (desktop)" />
+  <img src="docs/screenshots/home-desktop.png" width="62%" alt="Startrail solar system view, desktop" />
   <img src="docs/screenshots/home-mobile.png" width="30%" alt="Startrail on mobile" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/info-modal.png" width="70%" alt="Startrail — modes and controls" />
+  <img src="docs/screenshots/info-modal.png" width="70%" alt="Startrail modes and controls" />
 </p>
 
 ## What it is
 
-Startrail is not a looping animation — it's a **simulation**. Planetary positions are computed in real time with [`astronomy-engine`](https://github.com/cosinekitty/astronomy), the same library used by real astronomers. Point it at "My Location" and any planet and it gives you live observability data (altitude, azimuth, magnitude, constellation) so you can plan real stargazing.
+Startrail is a simulation, not a looping animation. Planetary positions are computed in real time with [astronomy-engine](https://github.com/cosinekitty/astronomy), the same library astronomers use. Pick "My Location" and a planet, and it returns live observing data (altitude, azimuth, magnitude, constellation) you can plan real stargazing around.
 
 ## Features
 
-- **Real ephemeris, not keyframes** — heliocentric/geocentric vectors, distances, light-time and relative velocities computed live via `astronomy-engine`.
-- **Telescope mode** — "Sky tonight from where I stand": azimuth, altitude, magnitude and constellation for any body from your GPS position.
-- **Interplanetary mode** — distance, light travel time, round-trip ping and relative speed between any two bodies.
-- **Satellites mode** — browse moons, radii, orbital periods and distance from their parent planet, with jump-to-parent navigation.
-- **Cinematic camera** — custom smooth-zoom + free-cam (drone) controller decoupled from React state so camera motion never triggers re-renders.
-- **Time machine** — scrub the simulation speed from frozen to fast-forward.
-- **60 FPS target, mobile-first** — object pooling, fine-grained Zustand selectors, geometry/material disposal, and adaptive DPR keep the WebGL loop smooth on mid-range phones.
-- **Glassmorphism HUD** — 2D UI layered over the canvas, animated with Framer Motion, with keyboard and touch controls.
+- **Real ephemeris, not keyframes.** Heliocentric and geocentric vectors, distances, light-time and relative velocities are computed live.
+- **Telescope mode.** "Sky tonight from where I stand": azimuth, altitude, magnitude and constellation for any body from your GPS position.
+- **Interplanetary mode.** Distance, light travel time, round-trip ping and relative speed between any two bodies.
+- **Satellites mode.** Browse moons with their radii, orbital periods and distance from the parent planet, and jump to the parent.
+- **Cinematic camera.** Custom smooth zoom plus a free-cam drone controller, decoupled from React state so camera motion never triggers re-renders.
+- **Time machine.** Scrub simulation speed from frozen to fast-forward.
+- **60 FPS on mid-range phones.** Object pooling, fine-grained Zustand selectors, geometry and material disposal, and adaptive DPR keep the WebGL loop smooth.
+- **Glassmorphism HUD.** 2D interface layered over the canvas, animated with Framer Motion, with keyboard and touch controls.
 
-## Engineering notes (what made it non-trivial)
+## Notes on the hard parts
 
-- **Render-loop discipline** — every `useFrame` hot path reuses pooled `THREE.Vector3`/`Vector2` instances (no `new` in the loop) and mutates refs instead of calling `setState`, so the 3D scene never thrashes React.
-- **Camera ⟂ UI state** — the camera rig reads intent from the store but drives the `Camera` imperatively, keeping 60 Hz movement out of the React render cycle.
-- **No render storms** — the UI subscribes to *slices* of the Zustand stores (`usePlanetStore(s => s.focusedPlanet)`), not whole-store subscriptions, so dragging a joystick doesn't re-render the entire HUD.
-- **Memory hygiene** — geometries, materials and planet refs are disposed/unregistered on unmount to avoid GPU leaks when moons and bodies mount/unmount.
-- **Resilient by design** — React error boundaries around the canvas + a WebGL-context fallback, so a lost GPU context degrades gracefully instead of white-screening.
+- **Render loop.** Every `useFrame` hot path reuses pooled `THREE.Vector3` / `THREE.Vector2` instances (no allocation in the loop) and mutates refs instead of calling `setState`, so the scene never thrashes React.
+- **Camera.** The rig reads intent from the store but drives the camera imperatively, which keeps 60 Hz movement out of the React render cycle.
+- **State.** The UI subscribes to slices of the Zustand stores (`usePlanetStore(s => s.focusedPlanet)`), not the whole store, so dragging the joystick does not re-render the entire HUD.
+- **Memory.** Geometries, materials and planet refs are disposed and unregistered on unmount to avoid GPU leaks as moons and bodies come and go.
+- **Failure handling.** Error boundaries around the canvas plus a WebGL-context fallback, so a lost GPU context degrades gracefully instead of showing a blank page.
 
 ## Tech stack
 
 | Layer | Tech |
 |---|---|
-| Framework | Next.js 16 (App Router) · React 19 · TypeScript |
-| 3D | Three.js · React Three Fiber 9 · Drei |
-| State | Zustand 5 (domain stores + persistence) |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| 3D | Three.js, React Three Fiber 9, Drei |
+| State | Zustand 5 (domain stores, persistence) |
 | Styling | Tailwind CSS 4 |
 | Animation | Framer Motion |
 | Astronomy | astronomy-engine |
@@ -56,7 +56,7 @@ git clone https://github.com/kerexaaa/startrail.git
 cd startrail
 npm install
 
-# copy env template and fill in the keys you need
+# copy the env template and fill in the keys you need
 cp .env.example .env.local
 
 npm run dev
@@ -69,7 +69,7 @@ See [`.env.example`](.env.example).
 
 | Variable | Purpose |
 |---|---|
-| `API_KEY_OPENDATA` | Bearer key for [le-systeme-solaire](https://api.le-systeme-solaire.net) — moon dataset proxied by `/api/opendata`. |
+| `API_KEY_OPENDATA` | Bearer key for [le-systeme-solaire](https://api.le-systeme-solaire.net). The moon dataset is proxied by `/api/opendata`. |
 | `DISCORD_WEBHOOK_URL` | Webhook used by the in-app feedback form (`/api/feedback`). |
 
 ### Scripts
@@ -85,27 +85,23 @@ npm run lint    # eslint
 
 ```
 app/
-  api/            # edge/server routes: /api/opendata (moons), /api/feedback (Discord)
+  api/            # routes: /api/opendata (moons), /api/feedback (Discord)
   components/3d/  # R3F scene: Sun, planets, moons, orbits, rings, camera, asteroid belt
   components/ui/  # HUD: search, telescope data, time controls, menus, modals, joystick
-  hooks/          # state/logic: astro calcs, physics, interaction, idle timer…
-  states/         # Zustand stores (planet + UI domains)
+  hooks/          # state and logic: astro calcs, physics, interaction, idle timer
+  states/         # Zustand stores (planet and UI domains)
   utils/          # ephemeris, textures, body helpers
 ```
 
 ## License
 
-[MIT](LICENSE) © kerexaaa
+[MIT](LICENSE) (c) kerexaaa
 
 ## Credits
 
-Planet and moon textures are based on the following open resources — please respect their original licenses:
+Planet and moon textures are based on these open resources. Please respect their original licenses.
 
-- Planet & moon texture maps — [Solar System Scope](https://www.solarsystemscope.com/textures/)
-- Uranus rings, Europa, Titan, Callisto, Io — texture maps by the respective DeviantArt authors (see source links in the project history)
+- Planet and moon texture maps: [Solar System Scope](https://www.solarsystemscope.com/textures/)
+- Uranus rings, Europa, Titan, Callisto and Io: texture maps by the respective DeviantArt authors (source links are in the project history)
 
 Built with [Next.js](https://nextjs.org), [Three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs) and [astronomy-engine](https://github.com/cosinekitty/astronomy).
-
----
-
-<p align="center"><i>“We are made of star-stuff, looking up at the stars.”</i></p>
