@@ -4,7 +4,7 @@ import { useRef } from "react";
 import * as THREE from "three";
 import BodyName from "./BodyName";
 import { getBodyTextureUrls } from "@/app/utils/textures";
-import { SUN_RADIUS, SUN_ROTATION_SPEED } from "../../constants/index";
+import { SUN_VISUAL_RADIUS, SUN_ROTATION_SPEED } from "../../constants/index";
 import { useUIStore } from "@/app/states/useUIStore";
 import InteractionZone from "./InteractionZone";
 import useCelestialInteraction from "@/app/hooks/useCelestialInteraction";
@@ -16,7 +16,7 @@ export default function Sun() {
   const showLabels = useUIStore((s) => s.showLabels);
 
   const { hovered, setHovered, isFocused, handleFocus } =
-    useCelestialInteraction("Sun", SUN_RADIUS, sunRef);
+    useCelestialInteraction("Sun", SUN_VISUAL_RADIUS, sunRef);
 
   useFrame(({ clock }) => {
     const time = clock.getElapsedTime();
@@ -31,12 +31,12 @@ export default function Sun() {
         name="Sun"
         onHover={setHovered}
         orbitGroupRef={sunRef}
-        radius={SUN_RADIUS}
-        proxyRadius={SUN_RADIUS}
+        radius={SUN_VISUAL_RADIUS}
+        proxyRadius={SUN_VISUAL_RADIUS}
         isFocused={isFocused}
       >
         <mesh>
-          <sphereGeometry args={[SUN_RADIUS, 32, 32]} />
+          <sphereGeometry args={[SUN_VISUAL_RADIUS, 32, 32]} />
           <meshBasicMaterial map={texture} />
 
 
@@ -45,7 +45,7 @@ export default function Sun() {
             name={"Sun"}
             isVisible={hovered}
             isVIP={true}
-            radius={SUN_RADIUS}
+            radius={SUN_VISUAL_RADIUS}
             showLabels={showLabels}
             isFocused={isFocused}
             onLabelClick={handleFocus}

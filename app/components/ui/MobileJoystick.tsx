@@ -83,7 +83,7 @@ function BaseJoystick({
         <div className="absolute h-full w-px bg-white/5" />
 
         {isVerticalOnly && (
-          <div className="absolute inset-0 flex flex-col items-center justify-between py-2 text-[10px] text-white/20 font-bold pointer-events-none uppercase tracking-widest font-mono">
+          <div className="absolute inset-0 flex flex-col items-center justify-between py-2 text-[10px] text-white/20 font-bold pointer-events-none  font-mono">
             <span>▲</span>
             <span>▼</span>
           </div>

@@ -25,6 +25,7 @@ export default function Menu() {
         role="dialog"
         aria-modal="true"
         aria-label="Startrail menu"
+        data-refract
         initial={{ opacity: 0, scale: 0.95, y: -30, x: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: -30, x: 30 }}

@@ -15,7 +15,7 @@ export default function SatellitesMode({
     <div className="bg-white/5 p-3 lg:p-4 rounded-xl flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <div className="text-xs lg:text-sm uppercase tracking-wider text-white/50 mb-1">
+          <div className="text-xs lg:text-sm  text-white/50 mb-1">
             Radius
           </div>
           <div className="text-base lg:text-lg font-mono text-blue-300">
@@ -26,7 +26,7 @@ export default function SatellitesMode({
           </div>
         </div>
         <div>
-          <div className="text-xs lg:text-sm uppercase tracking-wider text-white/50 mb-1">
+          <div className="text-xs lg:text-sm  text-white/50 mb-1">
             Orbital Period
           </div>
           <div className="text-base lg:text-lg font-mono text-blue-300">
@@ -39,7 +39,7 @@ export default function SatellitesMode({
       </div>
 
       <div className="border-t border-white/10 pt-3">
-        <div className="text-xs lg:text-sm uppercase tracking-wider text-white/50 mb-1">
+        <div className="text-xs lg:text-sm  text-white/50 mb-1">
           Distance from {foundOriginPlanet(toValue)}
         </div>
         <div className="text-base lg:text-lg font-mono text-blue-300">

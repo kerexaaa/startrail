@@ -9,7 +9,7 @@ export default function DistanceRowInfo({
 }) {
   return (
     <div className="pt-2">
-      <span className="text-xs lg:text-sm uppercase tracking-wider text-white/50 block mb-1">
+      <span className="text-xs lg:text-sm  text-white/50 block mb-1">
         Distance
       </span>
       <div className="font-mono text-white/90 text-base lg:text-lg">

@@ -72,7 +72,7 @@ export default function FloatingInput({
             e.stopPropagation();
             onToggle();
           }}
-          className={`flex justify-center items-center hover:bg-white/10 active:bg-white/20 active:scale-95 transition-all rounded-full cursor-pointer p-3 absolute right-0 lg:right-3 user-select-none bg-transparent border-0 ${id === "input-from" ? "top-0 lg:top-3" : "bottom-0 lg:bottom-3"}`}
+          className={`flex justify-center items-center hover:bg-white/10 active:bg-white/20 active:scale-95 transition rounded-full cursor-pointer p-3 absolute right-0 lg:right-3 user-select-none bg-transparent border-0 ${id === "input-from" ? "top-0 lg:top-3" : "bottom-0 lg:bottom-3"}`}
         >
           <Icon
             src={dropdownIcon}

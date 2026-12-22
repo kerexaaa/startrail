@@ -31,7 +31,7 @@ export default function Loader() {
 
   return (
     <div className="absolute left-0 top-0 w-full h-dvh bg-black flex flex-col items-center justify-center gap-6 lg:gap-8 p-4 z-50">
-      <div className="font-bold text-4xl lg:text-5xl text-white tabular-nums tracking-wider">
+      <div className="font-bold text-4xl lg:text-5xl text-white tabular-nums">
         <motion.span>{roundedProgress}</motion.span>%
       </div>
 

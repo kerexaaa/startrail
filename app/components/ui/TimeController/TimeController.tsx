@@ -20,7 +20,7 @@ export default function TimeController({
   return (
     <div className="absolute bottom-4 lg:bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center flex-col gap-2 lg:gap-4 z-20 w-max max-w-[calc(100vw-32px)]">
       {!isDesktop && (
-        <div className="glassmorphism h-12 flex items-center justify-center rounded-lg min-w-27.5 w-full lg:min-w-40 text-center text-sm lg:text-base text-white select-none transition-all shrink-0">
+        <div className="glassmorphism h-12 flex items-center justify-center rounded-lg min-w-27.5 w-full lg:min-w-40 text-center text-sm lg:text-base text-white select-none transition shrink-0">
           {currentLabel}
         </div>
       )}
@@ -33,7 +33,7 @@ export default function TimeController({
         />
 
         {isDesktop && (
-          <div className="glassmorphism h-[stretch] flex items-center justify-center rounded-lg min-w-27.5 lg:min-w-40 text-center text-sm lg:text-lg text-white select-none transition-all shrink-0">
+          <div className="glassmorphism h-[stretch] flex items-center justify-center rounded-lg min-w-27.5 lg:min-w-40 text-center text-sm lg:text-lg text-white select-none transition shrink-0">
             {currentLabel}
           </div>
         )}

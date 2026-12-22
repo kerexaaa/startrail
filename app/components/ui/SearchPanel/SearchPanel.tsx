@@ -52,6 +52,7 @@ export default function SearchPanel({
           duration: DEFAULT_TRANSITION_DURATION,
         }}
         ref={panelRef}
+        data-refract
         className={`absolute flex flex-row items-center glassmorphism rounded-lg z-20 ${
           isDesktop ? "w-96" : "w-[calc(100dvw-32px)]"
         }`}
@@ -99,7 +100,7 @@ export default function SearchPanel({
         <button
           type="button"
           aria-label="Swap origin and destination"
-          className="mr-1 lg:mr-5 cursor-pointer p-3 button-hologram-hover rounded-full relative active:bg-white/20 active:scale-95 transition-all bg-transparent border-0 text-inherit"
+          className="mr-1 lg:mr-5 cursor-pointer p-3 button-hologram-hover rounded-full relative active:bg-white/20 active:scale-95 transition bg-transparent border-0 text-inherit"
           onClick={handleSwap}
         >
           <Icon src={swapIcon} alt="Swap" />

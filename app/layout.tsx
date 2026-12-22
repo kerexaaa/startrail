@@ -3,10 +3,12 @@ import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 
-import { Inter } from "next/font/google";
+import { Mona_Sans } from "next/font/google";
 import { ToastContainer } from "react-toastify";
+import Script from "next/script";
+import GlassRefraction from "./components/ui/GlassRefraction";
 
-const InterFont = Inter({ subsets: ["latin"] });
+const bodyFont = Mona_Sans({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "Startrail | Interactive Solar System",
@@ -36,7 +38,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`antialiased relative ${InterFont.className}`}>
+      <body className={`antialiased relative ${bodyFont.className}`}>
         {children}
         <SpeedInsights />
         <Analytics />
@@ -44,6 +46,8 @@ export default function RootLayout({
           toastClassName={"glassmorphism text-white"}
           position="top-center"
         />
+        <Script src="/refraction.js" strategy="afterInteractive" />
+        <GlassRefraction />
       </body>
     </html>
   );

@@ -22,6 +22,7 @@ import ExitFreecamButton from "./components/ui/ExitFreecamButton";
 import MobileJoystick from "./components/ui/MobileJoystick";
 import * as THREE from "three";
 import { WebGLErrorBoundary } from "./components/ui/WebGLErrorBoundary";
+import OnboardingHint from "./components/ui/OnboardingHint";
 
 const TEMP_POS = new THREE.Vector3();
 
@@ -139,6 +140,7 @@ export default function Home() {
           <BodyInfo />
           <InfoModal />
           <FeedbackModal />
+          <OnboardingHint />
         </div>
       </div>
     </main>

@@ -39,7 +39,7 @@ function SettingsButtons({ children, ...props }: DivProps) {
       {children}
 
       <div
-        className={`flex flex-col gap-0 lg:gap-3 transition-all duration-300 ${
+        className={`flex flex-col gap-0 lg:gap-3 transition duration-300 ${
           isVisible
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 translate-y-4 pointer-events-none"
@@ -85,7 +85,7 @@ function SettingsButtons({ children, ...props }: DivProps) {
 
       <div className="flex gap-3 justify-end items-end">
         <div
-          className={`flex flex-col gap-0 lg:gap-3 transition-all duration-300 ${
+          className={`flex flex-col gap-0 lg:gap-3 transition duration-300 ${
             isVisible
               ? "opacity-100 translate-x-0 pointer-events-auto"
               : "opacity-0 translate-x-4 pointer-events-none"
@@ -117,7 +117,7 @@ function SettingsButtons({ children, ...props }: DivProps) {
             <Icon
               src={optionsIcon}
               alt="Options"
-              className={`transition-all duration-300 ${isVisible ? "rotate-0" : "rotate-180"}`}
+              className={`transition duration-300 ${isVisible ? "rotate-0" : "rotate-180"}`}
             />
           }
         />

@@ -56,7 +56,7 @@ export default function BodyInfo() {
               >
                 <Button
                   onClick={() => setIsExpanded(true)}
-                  className="glassmorphism rounded-full px-6 py-3 flex items-center gap-3 text-white shadow-2xl hover:bg-white/10 active:bg-white/10 transition-all"
+                  className="glassmorphism rounded-full px-6 py-3 flex items-center gap-3 text-white shadow-2xl hover:bg-white/10 active:bg-white/10 transition"
                 >
                   <Icon
                     src={dropdownIcon}
@@ -71,6 +71,7 @@ export default function BodyInfo() {
             ) : (
               <motion.div
                 key="full-card"
+                data-refract
                 onWheelCapture={(e) => e.stopPropagation()}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -80,7 +81,7 @@ export default function BodyInfo() {
                 className="absolute bottom-0 left-0 w-full rounded-t-3xl p-5 lg:pb-5 lg:bottom-auto lg:left-[unset] lg:top-8 lg:right-8 lg:w-80 lg:rounded-[20px] glassmorphism text-white shadow-[0_-10px_40px_rgba(0,0,0,0.4)] lg:shadow-2xl flex flex-col pointer-events-auto select-none"
               >
                 <div className="relative pr-16">
-                  <h2 className="text-xl lg:text-3xl font-bold mb-1 tracking-wider select-text">
+                  <h2 className="text-xl lg:text-3xl font-bold mb-1 select-text">
                     {name}
                   </h2>
                   <div className="text-blue-300 font-medium mb-5 text-base lg:text-xl">
@@ -122,7 +123,7 @@ export default function BodyInfo() {
                   <BodyInfoRow label="Avg Temp">{info.temp}</BodyInfoRow>
 
                   <div className="pt-2 pb-3 border-b border-white/10">
-                    <span className="text-white/50 block text-xs lg:text-sm mb-1 uppercase tracking-wider">
+                    <span className="text-white/50 block text-xs lg:text-sm mb-1 ">
                       Interesting Fact
                     </span>
                     <p className="leading-relaxed text-sm lg:text-base text-white/90 italic select-text">
@@ -130,14 +131,14 @@ export default function BodyInfo() {
                     </p>
                   </div>
 
-                  <span className="mt-4 text-white/50 block text-xs lg:text-sm mb-2 uppercase tracking-wider">
+                  <span className="mt-4 text-white/50 block text-xs lg:text-sm mb-2 ">
                     Description
                   </span>
                   <div className="text-sm lg:text-base leading-relaxed text-white/80 text-justify overflow-y-auto max-h-[30vh] lg:max-h-40 pr-2 custom-scrollbar select-text">
                     {info.description}
                   </div>
                   <Button
-                    className="w-full mt-5 py-3 bg-white/10 hover:bg-white/20 active:bg-white/20 text-white font-medium rounded-xl transition-all"
+                    className="w-full mt-5 py-3 bg-white/10 hover:bg-white/20 active:bg-white/20 text-white font-medium rounded-xl transition"
                     onClick={() =>
                       useUIStore.getState().setIsInfoOpen(true)
                     }

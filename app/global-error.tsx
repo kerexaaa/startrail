@@ -16,7 +16,7 @@ export default function GlobalError({
           padding: 0,
           backgroundColor: "#000",
           color: "#fff",
-          fontFamily: "'Inter', sans-serif, system-ui",
+          fontFamily: "'Mona Sans', sans-serif, system-ui",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -39,10 +39,11 @@ export default function GlobalError({
           }}
         >
           <h2 style={{ fontSize: "24px", fontWeight: "bold", margin: "0 0 16px 0" }}>
-            Critical system failure
+            Startrail could not start
           </h2>
           <p style={{ color: "rgba(255, 255, 255, 0.7)", margin: "0 0 24px 0" }}>
-            A fatal error occurred. Please reload the page.
+            A fatal error stopped the app from loading. Reloading usually fixes
+            it.
           </p>
           <button
             onClick={() => reset()}
@@ -57,7 +58,7 @@ export default function GlobalError({
               fontWeight: "500",
             }}
           >
-            Reload App
+            Try again
           </button>
         </div>
       </body>

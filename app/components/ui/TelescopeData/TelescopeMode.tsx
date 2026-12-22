@@ -9,7 +9,7 @@ export default function TelescopeMode({
   return (
     <div className="bg-white/5 p-3 lg:p-4 rounded-xl grid grid-cols-2 gap-y-4 gap-x-3">
       <div>
-        <div className="text-xs lg:text-sm uppercase tracking-wider text-white/50 mb-1">
+        <div className="text-xs lg:text-sm  text-white/50 mb-1">
           Azimuth
         </div>
         <div className="text-base lg:text-lg font-mono text-blue-300">
@@ -17,20 +17,20 @@ export default function TelescopeMode({
         </div>
       </div>
       <div>
-        <div className="text-xs lg:text-sm uppercase tracking-wider text-white/50 mb-1">
+        <div className="text-xs lg:text-sm  text-white/50 mb-1">
           Altitude
         </div>
         <div className="text-base lg:text-lg font-mono text-blue-300">
           {astroData.alt.toFixed(2)}°
           {astroData.alt < 0 && (
-            <span className="text-red-400 font-sans tracking-wide uppercase text-xs lg:text-sm block leading-tight mt-1">
+            <span className="text-red-400 font-sans text-xs lg:text-sm block leading-tight mt-1">
               Below horizon
             </span>
           )}
         </div>
       </div>
       <div>
-        <div className="text-xs lg:text-sm uppercase tracking-wider text-white/50 mb-1">
+        <div className="text-xs lg:text-sm  text-white/50 mb-1">
           Constellation
         </div>
         <div className="text-base lg:text-lg font-mono text-blue-300 capitalize">
@@ -38,7 +38,7 @@ export default function TelescopeMode({
         </div>
       </div>
       <div id="magnitudeTooltip" className="w-fit cursor-help">
-        <div className="text-xs lg:text-sm uppercase tracking-wider text-white/50 mb-1">
+        <div className="text-xs lg:text-sm  text-white/50 mb-1">
           Magnitude
         </div>
         <div className="text-base lg:text-lg font-mono text-blue-300 underline decoration-wavy decoration-white/30 underline-offset-4">

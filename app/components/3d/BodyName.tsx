@@ -95,8 +95,7 @@ export default function BodyName({
             style={{ pointerEvents: "none" }}
           >
             <div className="select-none flex flex-col items-center -translate-y-8 pointer-events-none">
-              <div className="text-white text-[11px] uppercase tracking-widest font-bold bg-blue-600/90 border border-blue-400 px-3 py-1.5 rounded-md shadow-[0_0_15px_rgba(59,130,246,0.6)] backdrop-blur-md whitespace-nowrap flex items-center gap-1.5 pointer-events-auto">
-                <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
+              <div className="text-white text-[11px]  font-bold bg-blue-600/90 border border-blue-400 px-3 py-1.5 rounded-md shadow-[0_0_15px_rgba(59,130,246,0.6)] backdrop-blur-md whitespace-nowrap flex items-center gap-1.5 pointer-events-auto">
                 {name}
               </div>
             </div>
@@ -111,9 +110,9 @@ export default function BodyName({
           style={{ pointerEvents: "none" }}
         >
           <div
-            className={`flex items-center gap-2 select-none -translate-y-4 pointer-events-none transition-all duration-300 ${moonOpacityStyle}`}
+            className={`flex items-center gap-2 select-none -translate-y-4 pointer-events-none transition duration-300 ${moonOpacityStyle}`}
           >
-            <span
+            <button type="button"
               onPointerEnter={(e) => {
                 stopEvent(e);
                 onHover(true);
@@ -126,14 +125,14 @@ export default function BodyName({
                 stopEvent(e);
                 if (onLabelClick) onLabelClick();
               }}
-              className={`text-[8px] font-semibold font-mono uppercase tracking-widest drop-shadow-md px-1.5 py-0.5 rounded pointer-events-auto cursor-pointer transition-all hover:scale-110 ${
+              className={`text-[8px] font-semibold font-mono  drop-shadow-md px-1.5 py-0.5 rounded pointer-events-auto cursor-pointer transition hover:scale-110 ${
                 isMajorMoon
                   ? "bg-cyan-950/40 text-cyan-200 border border-cyan-500/30"
                   : "bg-black/30 text-neutral-400 border border-neutral-700/20"
               }`}
             >
               {name}
-            </span>
+            </button>
           </div>
         </Html>
       ) : (
@@ -145,10 +144,10 @@ export default function BodyName({
           style={{ pointerEvents: "none" }}
         >
           <div
-            className={`transition-all duration-300 pointer-events-none select-none -translate-y-5 ${opacityStyle}`}
+            className={`transition duration-300 pointer-events-none select-none -translate-y-5 ${opacityStyle}`}
           >
             <div className="flex flex-col items-center">
-              <div
+              <button type="button"
                 onPointerEnter={(e) => {
                   stopEvent(e);
                   onHover(true);
@@ -161,10 +160,10 @@ export default function BodyName({
                   stopEvent(e);
                   if (onLabelClick) onLabelClick();
                 }}
-                className="text-white text-[10px] uppercase tracking-widest font-mono bg-black/40 px-2 py-1 rounded-sm backdrop-blur-md border border-white/10 whitespace-nowrap pointer-events-auto cursor-pointer hover:scale-110 transition-transform"
+                className="text-white text-[10px]  font-mono bg-black/40 px-2 py-1 rounded-sm backdrop-blur-md border border-white/10 whitespace-nowrap pointer-events-auto cursor-pointer hover:scale-110 transition-transform"
               >
                 {name}
-              </div>
+              </button>
             </div>
           </div>
         </Html>

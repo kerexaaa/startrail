@@ -46,7 +46,7 @@ export default function DataCardHeader({
   return (
     <div className="text-sm lg:text-base text-white/50 border-b border-white/10 pb-4 pr-8">
       <div className="mb-1">
-        <span className="text-xs lg:text-sm uppercase tracking-wider block mb-1">
+        <span className="text-xs lg:text-sm  block mb-1">
           {astroData.mode === "satellites" ? "Satellite" : "Tracking"}
         </span>
         <span className="text-white text-xl lg:text-3xl font-bold capitalize">
@@ -55,33 +55,23 @@ export default function DataCardHeader({
       </div>
 
       <div className="mt-2">
-        <span className="text-xs lg:text-sm uppercase tracking-wider block mb-1">
+        <span className="text-xs lg:text-sm  block mb-1">
           {astroData.mode === "satellites" ? "Origin planet" : "From"}
         </span>
-        <span
-          role={isLink ? "button" : undefined}
-          tabIndex={isLink ? 0 : undefined}
-          aria-label={
-            isLink ? `Go to ${foundOriginPlanet(toValue)}` : undefined
-          }
-          onClick={goToParent}
-          onKeyDown={(e) => {
-            if (!isLink) return;
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              goToParent();
-            }
-          }}
-          className={`text-white/90 font-medium capitalize text-base lg:text-xl ${
-            isLink
-              ? "underline decoration-wavy cursor-pointer hover:text-white transition-colors focus-visible:outline"
-              : ""
-          }`}
-        >
-          {astroData.mode === "satellites"
-            ? foundOriginPlanet(toValue)
-            : locationName}
-        </span>
+        {isLink ? (
+          <button
+            type="button"
+            onClick={goToParent}
+            aria-label={`Go to ${foundOriginPlanet(toValue)}`}
+            className="text-white/90 font-medium capitalize text-base lg:text-xl underline decoration-wavy cursor-pointer hover:text-white transition-colors"
+          >
+            {foundOriginPlanet(toValue)}
+          </button>
+        ) : (
+          <span className="text-white/90 font-medium capitalize text-base lg:text-xl">
+            {locationName}
+          </span>
+        )}
       </div>
     </div>
   );

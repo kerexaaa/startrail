@@ -9,7 +9,8 @@ export const YEAR_IN_DAYS = 365;
 
 export const SIZE_SCALE = 1; // 1 unit = 1 earth radius
 export const DISTANCE_SCALE = 40; // (1 AU) = 40 units
-export const SUN_RADIUS = 15; // sun scale
+export const SUN_RADIUS = 15; // sun scale (used for orbit spacing)
+export const SUN_VISUAL_RADIUS = 26; // sun mesh size: clearly larger than Jupiter
 export const SUN_ROTATION_SPEED = 27;
 export const MIN_CLICK_RADIUS = 1.5;
 export const BASE_SPEED = (2 * Math.PI) / YEAR_IN_DAYS;

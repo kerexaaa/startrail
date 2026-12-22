@@ -47,6 +47,7 @@ export default function InfoModal() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="info-title"
+            data-refract
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -66,7 +67,7 @@ export default function InfoModal() {
             />
 
             <div className="shrink-0 p-5 lg:p-8 pb-4 border-b border-white/10 pr-16">
-              <h2 id="info-title" className="text-2xl lg:text-3xl font-bold mb-1 tracking-wider">
+              <h2 id="info-title" className="text-2xl lg:text-3xl font-bold mb-1">
                 Startrail
               </h2>
               <div className="text-base lg:text-xl text-blue-300 font-medium">
@@ -77,7 +78,7 @@ export default function InfoModal() {
             <div className="flex-1 overflow-y-auto p-5 lg:p-8 lg:pt-6 custom-scrollbar">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-8">
                 <div className="bg-white/5 p-4 rounded-xl border border-white/5">
-                  <h3 className="text-sm lg:text-base uppercase tracking-widest text-blue-300 mb-2 font-semibold">
+                  <h3 className="text-sm lg:text-base  text-blue-300 mb-2 font-semibold">
                     Telescope Mode
                   </h3>
                   <p className="text-xs lg:text-sm text-white/70 leading-relaxed">
@@ -89,7 +90,7 @@ export default function InfoModal() {
                 </div>
 
                 <div className="bg-white/5 p-4 rounded-xl border border-white/5">
-                  <h3 className="text-sm lg:text-base uppercase tracking-widest text-blue-300 mb-2 font-semibold">
+                  <h3 className="text-sm lg:text-base  text-blue-300 mb-2 font-semibold">
                     Interplanetary
                   </h3>
                   <p className="text-xs lg:text-sm text-white/70 leading-relaxed">
@@ -100,7 +101,7 @@ export default function InfoModal() {
                 </div>
 
                 <div className="bg-white/5 p-4 rounded-xl border border-white/5 md:col-span-2 lg:col-span-1">
-                  <h3 className="text-sm lg:text-base uppercase tracking-widest text-blue-300 mb-2 font-semibold">
+                  <h3 className="text-sm lg:text-base  text-blue-300 mb-2 font-semibold">
                     Satellites Mode
                   </h3>
                   <p className="text-xs lg:text-sm text-white/70 leading-relaxed">
@@ -112,7 +113,7 @@ export default function InfoModal() {
               </div>
 
               <div>
-                <h3 className="text-xs lg:text-sm uppercase tracking-widest text-white/50 mb-4">
+                <h3 className="text-xs lg:text-sm  text-white/50 mb-4">
                   {isTouchDevice ? "Touch Controls" : "Controls & Keybinds"}
                 </h3>
 

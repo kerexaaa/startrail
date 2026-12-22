@@ -51,7 +51,7 @@ export default function TelescopeData({
       ) : showDataCard ? (
         <motion.div
           key="container"
-          className={`absolute left-0 z-10 w-full lg:w-80 pointer-events-none transition-all duration-300 ${
+          className={`absolute left-0 z-10 w-full lg:w-80 pointer-events-none transition duration-300 ${
             isMobileSearchOpen ? "top-35" : "top-0"
           } lg:top-36`}
         >
@@ -67,7 +67,7 @@ export default function TelescopeData({
               >
                 <Button
                   onClick={() => setIsExpanded(true)}
-                  className="glassmorphism rounded-full px-5 py-3 flex items-center gap-3 text-white text-sm lg:text-base font-medium shadow-xl hover:bg-white/10 active:scale-95 transition-all"
+                  className="glassmorphism rounded-full px-5 py-3 flex items-center gap-3 text-white text-sm lg:text-base font-medium shadow-xl hover:bg-white/10 active:scale-95 transition"
                 >
                   <Icon src={infoIcon} alt="Info" />
                   <span>
@@ -79,6 +79,7 @@ export default function TelescopeData({
             ) : (
               <motion.div
                 key="full-card"
+                data-refract
                 initial={{ opacity: 0, y: -20, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -20, scale: 0.95 }}

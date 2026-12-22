@@ -13,7 +13,7 @@ export default function InterplanetaryMode({
     <div className="flex flex-col gap-4">
       <div className="bg-white/5 p-3 lg:p-4 rounded-xl grid grid-cols-2 gap-3">
         <div>
-          <div className="text-xs lg:text-sm uppercase tracking-wider text-white/50 mb-1">
+          <div className="text-xs lg:text-sm  text-white/50 mb-1">
             Light Travel Time
           </div>
           <div className="text-base lg:text-lg font-mono text-blue-300">
@@ -22,7 +22,7 @@ export default function InterplanetaryMode({
           </div>
         </div>
         <div>
-          <div className="text-xs lg:text-sm uppercase tracking-wider text-white/50 mb-1">
+          <div className="text-xs lg:text-sm  text-white/50 mb-1">
             Signal Ping
           </div>
           <div className="text-base lg:text-lg font-mono text-blue-300">
@@ -33,7 +33,7 @@ export default function InterplanetaryMode({
       </div>
 
       <div className="px-1">
-        <div className="text-xs lg:text-sm uppercase tracking-wider text-white/50 mb-1">
+        <div className="text-xs lg:text-sm  text-white/50 mb-1">
           Relative Speed (vs {fromValue})
         </div>
         <div className="text-base lg:text-lg font-mono text-blue-300">

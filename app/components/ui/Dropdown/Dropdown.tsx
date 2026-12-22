@@ -57,6 +57,7 @@ export default function Dropdown({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.15, ease: "easeOut" }}
+          data-refract
           className="absolute z-50 top-[calc(100%+12px)] w-[calc(100dvw-32px)] -left-13 lg:w-full lg:left-0 flex flex-col glassmorphism glassmorphism-popover shadow-2xl overflow-hidden rounded-xl"
           onWheelCapture={(e) => e.stopPropagation()}
         >

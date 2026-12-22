@@ -68,6 +68,7 @@ export default function FeedbackModal() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="feedback-title"
+            data-refract
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -91,7 +92,7 @@ export default function FeedbackModal() {
               <div className="shrink-0 pb-2 border-b border-white/10 pr-12">
                 <h2
                   id="feedback-title"
-                  className="text-xl lg:text-2xl font-bold tracking-wider"
+                  className="text-xl lg:text-2xl font-bold"
                 >
                   Send Feedback
                 </h2>
@@ -187,7 +188,7 @@ export default function FeedbackModal() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className={`mt-4 w-full py-3 rounded-xl font-medium tracking-wide transition-all ${
+                  className={`mt-4 w-full py-3 rounded-xl font-medium tracking-wide transition ${
                     isSubmitting
                       ? "bg-white/10 text-white/50 cursor-not-allowed"
                       : "bg-white text-black hover:bg-gray-200 active:scale-[0.98] cursor-pointer"
