@@ -73,7 +73,7 @@ function BaseJoystick({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="w-24 h-24 rounded-full border border-white/10 bg-black/30 backdrop-blur-md flex items-center justify-center relative touch-none cursor-pointer"
+        className="w-24 h-24 rounded-full glassmorphism flex items-center justify-center relative touch-none cursor-pointer"
         style={{
           boxShadow:
             "0 0 20px rgba(255, 255, 255, 0.05), inset 0 0 15px rgba(255, 255, 255, 0.05)",

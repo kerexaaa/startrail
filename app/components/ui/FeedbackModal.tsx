@@ -123,7 +123,7 @@ export default function FeedbackModal() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.15, ease: "easeOut" }}
-                        className="absolute z-50 top-[calc(100%+8px)] w-full flex flex-col bg-[#050505]/95 backdrop-blur-xl border border-white/10 shadow-2xl overflow-hidden rounded-lg"
+                        className="absolute z-50 top-[calc(100%+8px)] w-full flex flex-col glassmorphism glassmorphism-popover shadow-2xl overflow-hidden rounded-xl"
                       >
                         {feedbackTypes.map((fbType) => (
                           <button
