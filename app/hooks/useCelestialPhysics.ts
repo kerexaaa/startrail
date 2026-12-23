@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { usePlanetStore } from "../states/usePlanetStore";
 import { getBody } from "./useAstroCalcs";
-import { SUN_RADIUS, DISTANCE_SCALE } from "@/app/constants";
+import { mapAuToUnits } from "@/app/utils/scale";
 import { simDateFromDays } from "@/app/utils/simClock";
 import * as Astronomy from "astronomy-engine";
 import * as THREE from "three";
@@ -94,7 +94,7 @@ export default function useCelestialPhysics({
         // Keep the existing radial mapping (SUN_RADIUS bias + AU * DISTANCE_SCALE)
         // so inner planets clear the Sun and outer system stays in frame,
         // while direction / inclination / eccentricity are the real ones.
-        const mappedR = SUN_RADIUS + r * DISTANCE_SCALE;
+        const mappedR = mapAuToUnits(r);
         const k = mappedR / r;
 
         if (orbitGroupRef.current) {

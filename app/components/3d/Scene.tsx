@@ -21,7 +21,8 @@ export default function Scene() {
         castShadow
         shadow-mapSize={SHADOW_MAP_SIZE}
         shadow-bias={-0.0005}
-        shadow-camera-far={650}
+        shadow-normalBias={0.05}
+        shadow-camera-far={1000}
         shadow-radius={1}
       />
 

@@ -97,7 +97,7 @@ export default function CelestialBody({
         />
         <group rotation={[0, 0, (tilt * Math.PI) / 180]}>
           {children}
-          <mesh castShadow={!!ringUrl} ref={bodyMeshRef} name="planet">
+          <mesh castShadow receiveShadow ref={bodyMeshRef} name="planet">
             <sphereGeometry args={[radius, segments, segments]} />
             <meshStandardMaterial
               map={texture}

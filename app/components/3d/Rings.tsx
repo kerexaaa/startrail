@@ -42,7 +42,7 @@ export default function Rings({
   }, [ringGeo]);
 
   return (
-    <mesh rotation={[Math.PI / 2, 0, 0]} geometry={ringGeo} receiveShadow>
+    <mesh rotation={[Math.PI / 2, 0, 0]} geometry={ringGeo} castShadow receiveShadow>
       <meshLambertMaterial
         map={ringTexture}
         transparent={true}

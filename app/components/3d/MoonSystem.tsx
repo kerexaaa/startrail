@@ -3,13 +3,11 @@ import { usePlanetStore } from "@/app/states/usePlanetStore";
 import { getBodyTextureUrls } from "@/app/utils/textures";
 import {
   BASE_SPEED,
-  SIZE_SCALE,
   EARTH_RADIUS_KM,
-  GENERIC_MOON_RADIUS,
   MOON_ORBIT_PERIOD,
-  UNASSIGNED_MOON_RADIUS,
   YEAR_IN_DAYS,
 } from "../../constants/index";
+import { earthRadiusToUnits } from "@/app/utils/scale";
 import { getJ2000Angle } from "@/app/utils/ephemeris";
 import { getPlanetMoons } from "@/app/utils/bodies";
 
@@ -34,11 +32,10 @@ export default function MoonSystem({
         const isGeneric =
           getBodyTextureUrls(name).bodyUrl.includes("generic_moon");
 
-        const trueRadius = (moon.meanRadius / EARTH_RADIUS_KM) * SIZE_SCALE;
+        const moonEarthRadii = moon.meanRadius / EARTH_RADIUS_KM;
         const radius = Math.max(
-          0.1,
-          trueRadius *
-            (isGeneric ? GENERIC_MOON_RADIUS : UNASSIGNED_MOON_RADIUS),
+          0.06,
+          earthRadiusToUnits(moonEarthRadii) * (isGeneric ? 0.5 : 0.45),
         );
 
         const distance =

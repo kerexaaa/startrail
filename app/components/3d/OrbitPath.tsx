@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import * as Astronomy from "astronomy-engine";
 import { getBody } from "@/app/hooks/useAstroCalcs";
-import { SUN_RADIUS, DISTANCE_SCALE } from "@/app/constants";
+import { mapAuToUnits } from "@/app/utils/scale";
 import { SIM_START_MS, MS_PER_DAY } from "@/app/utils/simClock";
 
 interface OrbitPathProps {
@@ -33,7 +33,7 @@ export default function OrbitPath({
         const date = new Date(SIM_START_MS + dayOffset * MS_PER_DAY);
         const ecl = Astronomy.Ecliptic(Astronomy.HelioVector(body, date)).vec;
         const r = Math.hypot(ecl.x, ecl.y, ecl.z) || 1;
-        const k = (SUN_RADIUS + r * DISTANCE_SCALE) / r;
+        const k = mapAuToUnits(r) / r;
         pts.push(new THREE.Vector3(ecl.x * k, ecl.z * k, -ecl.y * k));
       }
       return pts;

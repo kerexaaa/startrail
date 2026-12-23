@@ -52,8 +52,8 @@ export default function SearchPanel({
           duration: DEFAULT_TRANSITION_DURATION,
         }}
         ref={panelRef}
-        data-refract="1.5" data-refract-bezel="44" data-refract-dispersion="0.08" data-refract-magnify="0.05"
-        data-refract-blur="1.5"
+        data-refract="1.1" data-refract-bezel="26" data-refract-dispersion="0.02" data-refract-magnify="0.02"
+        data-refract-blur="2.2"
         className={`absolute flex flex-row items-center glassmorphism rounded-lg z-20 ${
           isDesktop ? "w-96" : "w-[calc(100dvw-32px)]"
         }`}

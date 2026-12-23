@@ -243,7 +243,7 @@
     }
     ensureDefs().appendChild(filter);
 
-    var value = 'url(#' + id + ') blur(' + blur + 'px) saturate(170%) brightness(1.4)';
+    var value = 'url(#' + id + ') blur(' + blur + 'px) saturate(170%) brightness(1.2)';
     var next = { key: key, id: id, mode: mode };
     if (mode === 'backdrop') {
       el.style.setProperty('backdrop-filter', value);

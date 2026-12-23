@@ -57,8 +57,8 @@ export default function Dropdown({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.15, ease: "easeOut" }}
-          data-refract="1.5" data-refract-bezel="44" data-refract-dispersion="0.08" data-refract-magnify="0.05"
-          data-refract-blur="1.5"
+          data-refract="1.1" data-refract-bezel="26" data-refract-dispersion="0.02" data-refract-magnify="0.02"
+          data-refract-blur="2.2"
           className="absolute z-50 top-[calc(100%+12px)] w-[calc(100dvw-32px)] -left-13 lg:w-full lg:left-0 flex flex-col glassmorphism glassmorphism-popover shadow-2xl overflow-hidden rounded-xl"
           onWheelCapture={(e) => e.stopPropagation()}
         >

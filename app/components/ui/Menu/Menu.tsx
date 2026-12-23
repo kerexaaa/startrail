@@ -25,8 +25,8 @@ export default function Menu() {
         role="dialog"
         aria-modal="true"
         aria-label="Startrail menu"
-        data-refract="1.5" data-refract-bezel="44" data-refract-dispersion="0.08" data-refract-magnify="0.05"
-        data-refract-blur="1.5"
+        data-refract="1.1" data-refract-bezel="26" data-refract-dispersion="0.02" data-refract-magnify="0.02"
+        data-refract-blur="2.2"
         initial={{ opacity: 0, scale: 0.95, y: -30, x: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: -30, x: 30 }}
