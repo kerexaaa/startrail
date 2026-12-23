@@ -4,6 +4,7 @@ import AsteroidBelt from "./AsteroidBelt";
 import MinorBodies from "./MinorBodies";
 import RealStars from "./RealStars";
 import SkyView from "./SkyView";
+import SkyLabelsProjector from "./SkyLabelsProjector";
 import CameraRig from "./CameraRig";
 import SimClock from "./SimClock";
 import useFetchMoons from "@/app/hooks/useFetchMoons";
@@ -68,6 +69,7 @@ export default function Scene() {
       <MinorBodies />
       <AsteroidBelt />
       <SkyView />
+      <SkyLabelsProjector />
     </>
   );
 }
