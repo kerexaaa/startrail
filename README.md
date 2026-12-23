@@ -22,6 +22,8 @@ Startrail is a simulation, not a looping animation. Planetary positions are comp
 ## Features
 
 - **Real ephemeris, not keyframes.** Heliocentric and geocentric vectors, distances, light-time and relative velocities are computed live.
+- **Real sky from where you stand.** "Sky from here" puts the camera on Earth at your latitude/longitude, with a horizon that hides everything below it, a real catalog of 5044 stars plus constellation figures; drag to look, scroll to zoom, and a smooth flight back to the orbit view.
+- **Named minor bodies.** 12 main-belt asteroids and 6 periodic comets propagated live from JPL SBDB orbital elements.
 - **Telescope mode.** "Sky tonight from where I stand": azimuth, altitude, magnitude and constellation for any body from your GPS position.
 - **Interplanetary mode.** Distance, light travel time, round-trip ping and relative speed between any two bodies.
 - **Satellites mode.** Browse moons with their radii, orbital periods and distance from the parent planet, and jump to the parent.
@@ -105,6 +107,6 @@ Planet and moon textures are based on these open resources. Please respect their
 - Uranus rings, Europa, Titan, Callisto and Io: texture maps by the respective DeviantArt authors (source links are in the project history)
 
 - Minor-body orbital elements (named asteroids, periodic comets): [JPL Small-Body Database](https://ssd-api.jpl.nasa.gov/) (public data)
-- Star and constellation data (planned sky mode): [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn, BSD-3-Clause
+- Star and constellation data (Sky view): [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn, BSD-3-Clause (Hipparcos/Yale bright star catalog)
 
 Built with [Next.js](https://nextjs.org), [Three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs) and [astronomy-engine](https://github.com/cosinekitty/astronomy).

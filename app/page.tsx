@@ -23,6 +23,7 @@ import MobileJoystick from "./components/ui/MobileJoystick";
 import * as THREE from "three";
 import { WebGLErrorBoundary } from "./components/ui/WebGLErrorBoundary";
 import OnboardingHint from "./components/ui/OnboardingHint";
+import SkyToggleButton from "./components/ui/SkyToggleButton";
 
 const TEMP_POS = new THREE.Vector3();
 
@@ -137,6 +138,7 @@ export default function Home() {
           <SearchButton />
           <TimeControllerWrapper />
           <MenuButton />
+          <SkyToggleButton />
           <BodyInfo />
           <InfoModal />
           <FeedbackModal />

@@ -22,6 +22,10 @@ function DroneLeveler() {
 export default function CameraRig() {
   const isUserIdle = useUIStore((s) => s.isUserIdle);
   const isFreeCam = useUIStore((s) => s.isFreeCam);
+  const skyEngaged = useUIStore((s) => s.skyEngaged);
+
+  // Sky view owns the camera while engaged (enter / on / exit transitions).
+  if (skyEngaged) return null;
 
   return (
     <>

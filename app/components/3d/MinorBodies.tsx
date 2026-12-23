@@ -8,6 +8,7 @@ import minorData from "@/app/data/minorBodies.json";
 import { mapAuToUnits, earthRadiusToUnits } from "@/app/utils/scale";
 import { getSimDays, simDateFromDays } from "@/app/utils/simClock";
 import { EARTH_RADIUS_KM } from "@/app/constants";
+import { useUIStore } from "@/app/states/useUIStore";
 
 // Named asteroids of the main belt + periodic comets. Orbital elements come
 // from JPL SBDB (J2000 ecliptic, epoch in JD) and are propagated with a plain
@@ -99,7 +100,15 @@ const orbitPositions = (b: MinorBody) => {
   return pts;
 };
 
-function MinorBodyView({ body }: { body: MinorBody }) {
+function MinorBodyView({
+  body,
+  hideOrbit,
+  hideLabel,
+}: {
+  body: MinorBody;
+  hideOrbit: boolean;
+  hideLabel: boolean;
+}) {
   const isComet = body.kind === "comet";
   const groupRef = useRef<THREE.Group>(null);
   const tailPivotRef = useRef<THREE.Group>(null);
@@ -183,6 +192,7 @@ function MinorBodyView({ body }: { body: MinorBody }) {
             </line>
           </group>
         )}
+        {!hideLabel && (
         <Html
           position={[0, radius + 0.3, 0]}
           center
@@ -198,25 +208,34 @@ function MinorBodyView({ body }: { body: MinorBody }) {
             {label}
           </div>
         </Html>
+        )}
       </group>
-      <line>
-        <primitive object={orbitGeo} attach="geometry" />
-        <lineBasicMaterial
-          color={isComet ? "#aadfff" : "#cfc5b4"}
-          transparent
-          opacity={isComet ? 0.18 : 0.05}
-          depthWrite={false}
-        />
-      </line>
+      {!hideOrbit && (
+        <line>
+          <primitive object={orbitGeo} attach="geometry" />
+          <lineBasicMaterial
+            color={isComet ? "#aadfff" : "#cfc5b4"}
+            transparent
+            opacity={isComet ? 0.18 : 0.05}
+            depthWrite={false}
+          />
+        </line>
+      )}
     </>
   );
 }
 
 export default function MinorBodies() {
+  const skyEngaged = useUIStore((s) => s.skyEngaged);
   return (
     <>
       {bodies.map((b) => (
-        <MinorBodyView key={b.name} body={b} />
+        <MinorBodyView
+          key={b.name}
+          body={b}
+          hideOrbit={skyEngaged}
+          hideLabel={skyEngaged}
+        />
       ))}
     </>
   );

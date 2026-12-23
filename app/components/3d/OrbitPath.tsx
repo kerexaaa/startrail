@@ -4,6 +4,7 @@ import * as Astronomy from "astronomy-engine";
 import { getBody } from "@/app/hooks/useAstroCalcs";
 import { mapAuToUnits } from "@/app/utils/scale";
 import { SIM_START_MS, MS_PER_DAY } from "@/app/utils/simClock";
+import { useUIStore } from "@/app/states/useUIStore";
 
 interface OrbitPathProps {
   distance: number;
@@ -20,6 +21,7 @@ export default function OrbitPath({
   name,
   travelSpeed,
 }: OrbitPathProps) {
+  const skyEngaged = useUIStore((s) => s.skyEngaged);
   const points = useMemo(() => {
     const body = name ? getBody(name) : null;
 
@@ -57,6 +59,8 @@ export default function OrbitPath({
   const geometry = useMemo(() => {
     return new THREE.BufferGeometry().setFromPoints(points);
   }, [points]);
+
+  if (skyEngaged) return null;
 
   return (
     <line>

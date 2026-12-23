@@ -3,11 +3,13 @@ import { useRef, useEffect } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { usePlanetStore } from "@/app/states/usePlanetStore";
-import { SUN_RADIUS, DISTANCE_SCALE, BASE_SPEED } from "@/app/constants";
+import { useUIStore } from "@/app/states/useUIStore";
+import { BASE_SPEED } from "@/app/constants";
+import { mapAuToUnits } from "@/app/utils/scale";
 
 const ASTEROID_COUNT = 2000;
-const INNER_RADIUS = SUN_RADIUS + 2.1 * DISTANCE_SCALE;
-const OUTER_RADIUS = SUN_RADIUS + 3.3 * DISTANCE_SCALE;
+const INNER_RADIUS = mapAuToUnits(2.1);
+const OUTER_RADIUS = mapAuToUnits(3.3);
 const BELT_HEIGHT = 1.5;
 const MIN_ASTEROID_SIZE = 0.04;
 const MAX_ASTEROID_SIZE = 0.15;
@@ -50,6 +52,7 @@ const _dummy = new THREE.Object3D();
 export default function AsteroidBelt() {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const simTime = useRef(0);
+  const skyEngaged = useUIStore((s) => s.skyEngaged);
 
   const timeMultiplier = usePlanetStore((s) => s.timeMultiplier);
   const timeResetTrigger = usePlanetStore((s) => s.timeResetTrigger);
@@ -59,7 +62,7 @@ export default function AsteroidBelt() {
   }, [timeResetTrigger]);
 
   useFrame((_, delta) => {
-    if (!meshRef.current) return;
+    if (!meshRef.current || skyEngaged) return;
 
     simTime.current += delta * timeMultiplier;
 
@@ -79,6 +82,8 @@ export default function AsteroidBelt() {
 
     meshRef.current.instanceMatrix.needsUpdate = true;
   });
+
+  if (skyEngaged) return null;
 
   return (
     <instancedMesh

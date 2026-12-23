@@ -1,0 +1,270 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import * as Astronomy from "astronomy-engine";
+import { useUIStore } from "@/app/states/useUIStore";
+import { getSimDays, simDateFromDays } from "@/app/utils/simClock";
+import { mapAuToUnits, earthRadiusToUnits } from "@/app/utils/scale";
+import {
+  lookDirection,
+  observerBasis,
+  type ObserverBasis,
+} from "@/app/utils/skyMath";
+
+// "Sky from here": puts the camera on Earth's surface at the observer's
+// latitude/longitude, oriented by local sidereal time, and renders an opaque
+// horizon disk around Earth. Stars, planets, the Sun, comets and asteroids all
+// share the same ecliptic scene coordinates, so everything below the horizon is
+// simply occluded by the ground. Drag looks around, wheel changes the field of
+// view. Enter/exit are smooth camera flights back to the heliocentric view.
+
+type Phase = "off" | "enter" | "on" | "exit";
+
+const EARTH_SCENE_RADIUS = earthRadiusToUnits(1);
+const EYE_ABOVE_GROUND = 0.35;
+const GROUND_RADIUS = 3000;
+const TRANSITION_IN = 1.8;
+const TRANSITION_OUT = 1.2;
+const SKY_FOV = 68;
+const DEFAULT_PITCH = 22; // horizon sits in the lower third of the frame
+const MIN_FOV = 16;
+const MAX_FOV = 90;
+const DEG_PER_PX = 0.12;
+const MS_TO_JD_OFFSET = 2440587.5;
+const FALLBACK_LAT = 59.437;
+const FALLBACK_LON = 24.754;
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+export default function SkyView() {
+  const skyMode = useUIStore((s) => s.skyMode);
+  const observer = useUIStore((s) => s.observer);
+  const setSkyEngaged = useUIStore((s) => s.setSkyEngaged);
+  const { gl } = useThree();
+
+  const phase = useRef<Phase>("off");
+  const anim = useRef(0);
+  const saved = useRef({
+    pos: new THREE.Vector3(),
+    quat: new THREE.Quaternion(),
+    fov: SKY_FOV,
+  });
+  const exitFrom = useRef({
+    pos: new THREE.Vector3(),
+    quat: new THREE.Quaternion(),
+    fov: SKY_FOV,
+  });
+  const yaw = useRef(180);
+  const pitch = useRef(DEFAULT_PITCH);
+  const fovTarget = useRef(SKY_FOV);
+  const dragging = useRef(false);
+  const lastPointer = useRef({ x: 0, y: 0 });
+
+  const frameAcc = useRef(1);
+  const earthPos = useRef(new THREE.Vector3());
+  const zenith = useRef(new THREE.Vector3(0, 1, 0));
+  const basis = useRef<ObserverBasis>({
+    zenith: [0, 1, 0],
+    north: [0, 0, -1],
+    east: [1, 0, 0],
+  });
+
+  const skyPos = useRef(new THREE.Vector3());
+  const skyQuat = useRef(new THREE.Quaternion());
+  const lookMat = useRef(new THREE.Matrix4());
+  const lookTarget = useRef(new THREE.Vector3());
+  const lookDir = useRef(new THREE.Vector3());
+  const zAxis = useRef(new THREE.Vector3(0, 0, 1));
+
+  const groundRef = useRef<THREE.Mesh>(null);
+  const groundMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const horizonMatRef = useRef<THREE.MeshBasicMaterial>(null);
+
+  const computeFrame = () => {
+    const date = simDateFromDays(getSimDays());
+    const jd = date.getTime() / 86400000 + MS_TO_JD_OFFSET;
+    const eqj = Astronomy.HelioVector(Astronomy.Body.Earth, date);
+    const ecl = Astronomy.Ecliptic(eqj).vec;
+    const r = Math.hypot(ecl.x, ecl.y, ecl.z) || 1;
+    const k = mapAuToUnits(r) / r;
+    earthPos.current.set(ecl.x * k, ecl.z * k, -ecl.y * k);
+
+    const lat = observer?.lat ?? FALLBACK_LAT;
+    const lon = observer?.lon ?? FALLBACK_LON;
+    const b = observerBasis(lat, lon, jd);
+    basis.current = b;
+    zenith.current.set(b.zenith[0], b.zenith[1], b.zenith[2]);
+  };
+
+  useEffect(() => {
+    const el = gl.domElement;
+    const onDown = (e: PointerEvent) => {
+      if (phase.current !== "on") return;
+      dragging.current = true;
+      lastPointer.current = { x: e.clientX, y: e.clientY };
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!dragging.current || phase.current !== "on") return;
+      const dx = e.clientX - lastPointer.current.x;
+      const dy = e.clientY - lastPointer.current.y;
+      lastPointer.current = { x: e.clientX, y: e.clientY };
+      yaw.current -= dx * DEG_PER_PX;
+      pitch.current = clamp(pitch.current + dy * DEG_PER_PX, -85, 88);
+    };
+    const onUp = () => {
+      dragging.current = false;
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (phase.current !== "on") return;
+      e.preventDefault();
+      fovTarget.current = clamp(
+        fovTarget.current + Math.sign(e.deltaY) * 4,
+        MIN_FOV,
+        MAX_FOV,
+      );
+    };
+    el.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      el.removeEventListener("wheel", onWheel);
+    };
+  }, [gl]);
+
+  useFrame((state, delta) => {
+    const cam = state.camera as THREE.PerspectiveCamera;
+    const dt = Math.min(delta, 0.1);
+
+    if (skyMode && phase.current === "off") {
+      saved.current.pos.copy(cam.position);
+      saved.current.quat.copy(cam.quaternion);
+      saved.current.fov = cam.fov;
+      const lat = observer?.lat ?? FALLBACK_LAT;
+      yaw.current = lat >= 0 ? 180 : 0;
+      pitch.current = DEFAULT_PITCH;
+      fovTarget.current = SKY_FOV;
+      anim.current = 0;
+      frameAcc.current = 1;
+      phase.current = "enter";
+      if (!useUIStore.getState().skyEngaged) setSkyEngaged(true);
+    } else if (
+      !skyMode &&
+      (phase.current === "on" || phase.current === "enter")
+    ) {
+      exitFrom.current.pos.copy(cam.position);
+      exitFrom.current.quat.copy(cam.quaternion);
+      exitFrom.current.fov = cam.fov;
+      anim.current = 0;
+      phase.current = "exit";
+    }
+
+    const ph = phase.current;
+    if (ph === "off") return;
+
+    frameAcc.current += dt;
+    if (frameAcc.current >= 0.1) {
+      frameAcc.current = 0;
+      computeFrame();
+    }
+
+    // desired sky pose
+    skyPos.current
+      .copy(earthPos.current)
+      .addScaledVector(zenith.current, EARTH_SCENE_RADIUS + EYE_ABOVE_GROUND);
+    const d = lookDirection(basis.current, yaw.current, pitch.current);
+    lookDir.current.set(d[0], d[1], d[2]);
+    lookTarget.current.copy(skyPos.current).add(lookDir.current);
+    lookMat.current.lookAt(skyPos.current, lookTarget.current, zenith.current);
+    skyQuat.current.setFromRotationMatrix(lookMat.current);
+
+    const ground = groundRef.current;
+    const groundMat = groundMatRef.current;
+
+    let groundAlpha = 1;
+
+    if (ph === "enter") {
+      anim.current = Math.min(1, anim.current + dt / TRANSITION_IN);
+      const a = smooth(anim.current);
+      cam.position.lerpVectors(saved.current.pos, skyPos.current, a);
+      cam.quaternion.slerpQuaternions(
+        saved.current.quat,
+        skyQuat.current,
+        a,
+      );
+      cam.fov = THREE.MathUtils.lerp(saved.current.fov, SKY_FOV, a);
+      cam.updateProjectionMatrix();
+      groundAlpha = a;
+      if (anim.current >= 1) phase.current = "on";
+    } else if (ph === "on") {
+      cam.position.copy(skyPos.current);
+      cam.quaternion.copy(skyQuat.current);
+      cam.fov = THREE.MathUtils.lerp(cam.fov, fovTarget.current, Math.min(1, dt * 6));
+      cam.updateProjectionMatrix();
+      groundAlpha = 1;
+    } else {
+      anim.current = Math.min(1, anim.current + dt / TRANSITION_OUT);
+      const a = smooth(anim.current);
+      cam.position.lerpVectors(exitFrom.current.pos, saved.current.pos, a);
+      cam.quaternion.slerpQuaternions(
+        exitFrom.current.quat,
+        saved.current.quat,
+        a,
+      );
+      cam.fov = THREE.MathUtils.lerp(exitFrom.current.fov, saved.current.fov, a);
+      cam.updateProjectionMatrix();
+      groundAlpha = 1 - a;
+      if (anim.current >= 1) {
+        phase.current = "off";
+        cam.position.copy(saved.current.pos);
+        cam.quaternion.copy(saved.current.quat);
+        cam.fov = saved.current.fov;
+        cam.updateProjectionMatrix();
+        if (useUIStore.getState().skyEngaged) setSkyEngaged(false);
+        groundAlpha = 0;
+      }
+    }
+
+    if (ground) {
+      ground.position
+        .copy(earthPos.current)
+        .addScaledVector(zenith.current, EARTH_SCENE_RADIUS);
+      ground.quaternion.setFromUnitVectors(zAxis.current, zenith.current);
+      ground.visible = groundAlpha > 0.001;
+    }
+    if (groundMat) groundMat.opacity = groundAlpha;
+    if (horizonMatRef.current) horizonMatRef.current.opacity = groundAlpha * 0.85;
+  });
+
+  return (
+    <mesh ref={groundRef} visible={false}>
+      <circleGeometry args={[GROUND_RADIUS, 96]} />
+      <meshBasicMaterial
+        ref={groundMatRef}
+        color="#070d1a"
+        transparent
+        opacity={0}
+        depthWrite
+        side={THREE.DoubleSide}
+      />
+      <mesh position={[0, 0, 0.3]}>
+        <ringGeometry args={[GROUND_RADIUS - 60, GROUND_RADIUS - 6, 128]} />
+        <meshBasicMaterial
+          ref={horizonMatRef}
+          color="#4a6aa8"
+          transparent
+          opacity={0}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
+    </mesh>
+  );
+}

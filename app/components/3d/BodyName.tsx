@@ -116,6 +116,7 @@ export default function BodyName({
           position={[0, radius + 0.3, 0]}
           center
           zIndexRange={[10, 0]}
+          occlude="blending"
           pointerEvents="none"
           style={{ pointerEvents: "none" }}
         >
@@ -148,6 +149,7 @@ export default function BodyName({
           position={[0, radius + 0.5, 0]}
           center
           zIndexRange={[isVIP ? 5 : 2, 0]}
+          occlude="blending"
           pointerEvents="none"
           style={{ pointerEvents: "none" }}
         >

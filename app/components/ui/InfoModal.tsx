@@ -20,6 +20,8 @@ export default function InfoModal() {
   const setShowOrbits = useUIStore((s) => s.setShowOrbits);
   const setShowLabels = useUIStore((s) => s.setShowLabels);
   const showLabels = useUIStore((s) => s.showLabels);
+  const showConstellations = useUIStore((s) => s.showConstellations);
+  const setShowConstellations = useUIStore((s) => s.setShowConstellations);
   const hapticEnabled = useUIStore((s) => s.hapticEnabled);
   const setHapticEnabled = useUIStore((s) => s.setHapticEnabled);
 
@@ -146,6 +148,11 @@ export default function InfoModal() {
                 label="Show Satellites"
                 checked={showSatellites}
                 onChange={() => setShowSatellites(!showSatellites)}
+              />
+              <Switch
+                label="Show Constellations"
+                checked={showConstellations}
+                onChange={() => setShowConstellations(!showConstellations)}
               />
               {isTouchDevice && (
                 <Switch

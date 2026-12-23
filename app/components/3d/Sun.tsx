@@ -14,14 +14,23 @@ export default function Sun() {
   const { bodyUrl } = getBodyTextureUrls("Sun");
   const texture = useTexture(bodyUrl);
   const showLabels = useUIStore((s) => s.showLabels);
+  const skyEngaged = useUIStore((s) => s.skyEngaged);
 
   const { hovered, setHovered, isFocused, handleFocus } =
     useCelestialInteraction("Sun", SUN_VISUAL_RADIUS, sunRef);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const time = clock.getElapsedTime();
     if (sunRef.current) {
       sunRef.current.rotation.y = (time * 0.5) / SUN_ROTATION_SPEED;
+      // In the sky view the Sun should read as a small bright disk, not a 10 deg blob
+      const targetScale = skyEngaged ? 0.16 : 1;
+      const s = THREE.MathUtils.lerp(
+        sunRef.current.scale.x,
+        targetScale,
+        Math.min(1, delta * 4),
+      );
+      sunRef.current.scale.setScalar(s);
     }
   });
 

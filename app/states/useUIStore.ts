@@ -28,6 +28,18 @@ interface UIStore {
   showLabels: boolean;
   setShowLabels: (val: boolean) => void;
 
+  showConstellations: boolean;
+  setShowConstellations: (val: boolean) => void;
+
+  skyMode: boolean;
+  setSkyMode: (val: boolean) => void;
+  skyEngaged: boolean;
+  setSkyEngaged: (val: boolean) => void;
+  observer: { lat: number; lon: number; source?: "gps" | "fallback" } | null;
+  setObserver: (
+    val: { lat: number; lon: number; source?: "gps" | "fallback" } | null,
+  ) => void;
+
   hapticEnabled: boolean;
   setHapticEnabled: (val: boolean) => void;
 
@@ -70,6 +82,16 @@ export const useUIStore = create<UIStore>((set) => ({
 
   showLabels: true,
   setShowLabels: (val) => set({ showLabels: val }),
+
+  showConstellations: true,
+  setShowConstellations: (val) => set({ showConstellations: val }),
+
+  skyMode: false,
+  setSkyMode: (val) => set({ skyMode: val }),
+  skyEngaged: false,
+  setSkyEngaged: (val) => set({ skyEngaged: val }),
+  observer: null,
+  setObserver: (val) => set({ observer: val }),
 
   hapticEnabled: true,
   setHapticEnabled: (val) => set({ hapticEnabled: val }),
