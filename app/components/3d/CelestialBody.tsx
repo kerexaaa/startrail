@@ -12,7 +12,12 @@ import { useUIStore } from "@/app/states/useUIStore";
 import useCelestialPhysics from "@/app/hooks/useCelestialPhysics";
 import useCelestialInteraction from "@/app/hooks/useCelestialInteraction";
 import { getBody } from "@/app/hooks/useAstroCalcs";
-import { AtmosphereHalo, EarthClouds, EarthNight } from "./BodyLayers";
+import {
+  AtmosphereHalo,
+  EarthClouds,
+  EarthMaterial,
+  EarthNight,
+} from "./BodyLayers";
 
 interface CelestialBodyProps {
   name: string;
@@ -103,16 +108,20 @@ export default function CelestialBody({
           {children}
           <mesh castShadow receiveShadow ref={bodyMeshRef} name="planet">
             <sphereGeometry args={[radius, segments, segments]} />
-            <meshStandardMaterial
-              map={texture}
-              color={bodyColor}
-              transparent={isGeneric}
-              opacity={1}
-              roughness={0.85}
-              metalness={0}
-              bumpMap={rockyBump ? texture : undefined}
-              bumpScale={rockyBump ? 0.02 : 0}
-            />
+            {name === "Earth" && !isGeneric ? (
+              <EarthMaterial map={texture} />
+            ) : (
+              <meshStandardMaterial
+                map={texture}
+                color={bodyColor}
+                transparent={isGeneric}
+                opacity={1}
+                roughness={0.85}
+                metalness={0}
+                bumpMap={rockyBump ? texture : undefined}
+                bumpScale={rockyBump ? 0.02 : 0}
+              />
+            )}
 
             {layers?.clouds && (
               <EarthClouds radius={radius} segments={segments} />

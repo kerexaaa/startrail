@@ -1,7 +1,8 @@
 "use client";
 
 import { useTexture } from "@react-three/drei";
-import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { getGlowTexture } from "@/app/utils/glowTexture";
 
@@ -16,8 +17,14 @@ export function EarthClouds({
   segments: number;
 }) {
   const clouds = useTexture("/textures/earth_clouds.jpg");
+  const ref = useRef<THREE.Mesh>(null);
+  // slow independent drift on top of the planet's own rotation
+  useFrame((_, delta) => {
+    const m = ref.current;
+    if (m) m.rotation.y += delta * 0.006;
+  });
   return (
-    <mesh>
+    <mesh ref={ref}>
       <sphereGeometry args={[radius * 1.008, segments, segments]} />
       <meshStandardMaterial
         map={clouds}
@@ -79,5 +86,25 @@ export function AtmosphereHalo({
         blending={THREE.AdditiveBlending}
       />
     </sprite>
+  );
+}
+
+// Earth surface material with normal + roughness maps (roughness derived from
+// the specular map, so oceans get a sharper Sun glint than land).
+export function EarthMaterial({ map }: { map: THREE.Texture }) {
+  const [normalMap, roughnessMap] = useTexture([
+    "/textures/earth_normal.jpg",
+    "/textures/earth_roughness.jpg",
+  ]);
+  const normalScale = useMemo(() => new THREE.Vector2(0.9, 0.9), []);
+  return (
+    <meshStandardMaterial
+      map={map}
+      normalMap={normalMap}
+      normalScale={normalScale}
+      roughnessMap={roughnessMap}
+      roughness={1}
+      metalness={0.05}
+    />
   );
 }

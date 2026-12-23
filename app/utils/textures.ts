@@ -2,6 +2,12 @@ import { useTexture } from "@react-three/drei";
 
 const CDN_URL = "https://cdn.startrail.codes/textures";
 
+// Local maps that replace the CDN version (Venus cloud tops instead of the
+// radar surface map).
+const LOCAL_BODY_TEXTURES: Record<string, string> = {
+  venus: "/textures/venus_atmosphere.jpg",
+};
+
 interface BodyTexturesConfig {
   hasTexture: boolean;
   hasRings: boolean;
@@ -20,7 +26,7 @@ const BODY_LAYERS: Record<string, BodyLayersConfig> = {
     night: true,
     halo: { color: "#5fa8ff", scale: 2.7, opacity: 0.72 },
   },
-  venus: { halo: { color: "#ffcf8a", scale: 2.1, opacity: 0.3 } },
+  venus: { halo: { color: "#ffd79a", scale: 2.3, opacity: 0.5 } },
   mars: { halo: { color: "#ff9a6b", scale: 1.9, opacity: 0.14 } },
   jupiter: { halo: { color: "#ffd9a8", scale: 1.9, opacity: 0.16 } },
   saturn: { halo: { color: "#ffe2b0", scale: 1.9, opacity: 0.14 } },
@@ -61,9 +67,11 @@ export function getBodyTextureUrls(name: string) {
   }
 
   return {
-    bodyUrl: config.hasTexture
-      ? `${CDN_URL}/${safeName}.jpg`
-      : `${CDN_URL}/generic_moon.jpg`,
+    bodyUrl:
+      LOCAL_BODY_TEXTURES[safeName] ??
+      (config.hasTexture
+        ? `${CDN_URL}/${safeName}.jpg`
+        : `${CDN_URL}/generic_moon.jpg`),
     ringUrl: config.hasRings ? `${CDN_URL}/${safeName}_rings.png` : null,
     ringScales: config.ringScales,
     layers: BODY_LAYERS[safeName],
