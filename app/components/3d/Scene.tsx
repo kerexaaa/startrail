@@ -6,10 +6,38 @@ import RealStars from "./RealStars";
 import SkyView from "./SkyView";
 import CameraRig from "./CameraRig";
 import SimClock from "./SimClock";
-import { Stars } from "@react-three/drei";
 import useFetchMoons from "@/app/hooks/useFetchMoons";
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { usePlanetStore } from "@/app/states/usePlanetStore";
 
 const SHADOW_MAP_SIZE: [number, number] = [2048, 2048];
+const SHADOW_UPDATE_INTERVAL = 0.2; // seconds; positions move slowly, shadows do not need 60 Hz
+
+// The point-light shadow is a 6-face cube map. Re-rendering it every frame is
+// the most expensive thing in the scene, so updates are throttled to 5 Hz and
+// only while the simulation clock is running.
+function ShadowThrottle() {
+  const acc = useRef(SHADOW_UPDATE_INTERVAL);
+  const first = useRef(true);
+  useFrame((state, delta) => {
+    const gl = state.gl;
+    if (first.current) {
+      first.current = false;
+      gl.shadowMap.autoUpdate = false;
+      gl.shadowMap.needsUpdate = true;
+      acc.current = 0;
+      return;
+    }
+    acc.current += delta;
+    if (acc.current < SHADOW_UPDATE_INTERVAL) return;
+    const running = usePlanetStore.getState().timeMultiplier !== 0;
+    if (!running) return;
+    acc.current = 0;
+    gl.shadowMap.needsUpdate = true;
+  });
+  return null;
+}
 
 export default function Scene() {
   useFetchMoons();
@@ -30,16 +58,8 @@ export default function Scene() {
         shadow-radius={1}
       />
 
-      <Stars
-        radius={3000}
-        depth={500}
-        count={10000}
-        factor={4}
-        saturation={0}
-        speed={1}
-      />
-
       <SimClock />
+      <ShadowThrottle />
       <CameraRig />
 
       <RealStars />

@@ -42,7 +42,7 @@ export default function InfoModal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsInfoOpen(false)}
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm cursor-pointer"
+            className="absolute inset-0 bg-black/30 cursor-pointer"
           />
 
           <motion.div
@@ -59,7 +59,7 @@ export default function InfoModal() {
               bounce: 0.3,
               duration: DEFAULT_TRANSITION_DURATION,
             }}
-            className="relative w-full max-w-4xl max-h-[85vh] flex flex-col glassmorphism glassmorphism-popover rounded-2xl text-white shadow-2xl overflow-hidden"
+            className="relative w-full max-w-4xl max-h-[85vh] flex flex-col glassmorphism glassmorphism-panel rounded-2xl text-white shadow-2xl overflow-hidden"
             onWheelCapture={(e) => e.stopPropagation()}
           >
             <Button

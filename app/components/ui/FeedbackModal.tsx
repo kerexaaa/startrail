@@ -61,7 +61,7 @@ export default function FeedbackModal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsFeedbackOpen(false)}
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm cursor-pointer"
+            className="absolute inset-0 bg-black/30 cursor-pointer"
           />
 
           <motion.div
@@ -78,7 +78,7 @@ export default function FeedbackModal() {
               bounce: 0.3,
               duration: DEFAULT_TRANSITION_DURATION,
             }}
-            className="relative w-full max-w-md flex flex-col glassmorphism glassmorphism-popover rounded-2xl text-white shadow-2xl overflow-visible"
+            className="relative w-full max-w-md flex flex-col glassmorphism glassmorphism-panel rounded-2xl text-white shadow-2xl overflow-visible"
             onWheelCapture={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
           >
@@ -107,7 +107,7 @@ export default function FeedbackModal() {
                     aria-haspopup="listbox"
                     aria-expanded={isDropdownOpen}
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg p-3 outline-none hover:border-white/30 transition-colors cursor-pointer flex justify-between items-center text-left text-inherit"
+                    className="w-full bg-black/25 border border-white/10 rounded-lg p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 hover:border-white/30 transition-colors cursor-pointer flex justify-between items-center text-left text-inherit"
                   >
                     <span>{type}</span>
                     <Icon
@@ -164,7 +164,7 @@ export default function FeedbackModal() {
                     required
                     maxLength={300}
                     rows={4}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg p-3 outline-none focus:border-white/30 transition-colors resize-none custom-scrollbar"
+                    className="w-full bg-black/25 border border-white/10 rounded-lg p-3 outline-none focus:border-white/30 transition-colors resize-none custom-scrollbar"
                   ></textarea>
                 </div>
 
@@ -182,7 +182,7 @@ export default function FeedbackModal() {
                     onChange={(e) => setContact(e.target.value)}
                     placeholder="Discord tag, email, etc."
                     maxLength={100}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg p-3 outline-none focus:border-white/30 transition-colors"
+                    className="w-full bg-black/25 border border-white/10 rounded-lg p-3 outline-none focus:border-white/30 transition-colors"
                   />
                 </div>
 

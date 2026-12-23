@@ -17,7 +17,7 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const baseClasses =
-    "flex items-center justify-center rounded-lg cursor-pointer outline-none transition disabled:opacity-50 disabled:cursor-not-allowed active:bg-white/20 active:scale-95 transition";
+    "flex items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 transition disabled:opacity-50 disabled:cursor-not-allowed active:bg-white/20 active:scale-95 transition";
 
   const variantClasses = {
     glass:

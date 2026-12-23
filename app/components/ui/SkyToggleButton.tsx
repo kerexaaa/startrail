@@ -48,13 +48,13 @@ export default function SkyToggleButton() {
         type="button"
         onClick={toggle}
         aria-pressed={skyMode}
-        className="glassmorphism glassmorphism-popover pointer-events-auto rounded-full px-4 py-2 text-xs font-mono text-white hover:scale-[1.03] active:scale-95 transition-transform"
+        className="glassmorphism glassmorphism-popover pointer-events-auto rounded-full px-4 py-2 text-xs font-mono text-white hover:brightness-110 active:scale-95 transition"
       >
         {skyMode ? "Back to orbit view" : "Sky from here"}
       </button>
       {skyMode && (
         <div className="glassmorphism glassmorphism-popover rounded-full px-3 py-1 text-[10px] font-mono text-white/70 whitespace-nowrap pointer-events-none">
-          {latStr} {lonStr} · drag to look · scroll to zoom
+          {latStr} {lonStr} / drag to look / scroll to zoom
         </div>
       )}
     </div>

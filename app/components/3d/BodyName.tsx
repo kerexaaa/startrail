@@ -1,9 +1,14 @@
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 import useParentPlanetName from "@/app/hooks/useParentPlanetName";
 import { usePlanetStore } from "@/app/states/usePlanetStore";
 import { Html } from "@react-three/drei";
 import { BODY_DATA } from "../../constants/index";
 import { getEnglishPlanetName } from "@/app/utils/bodies";
+import { isAboveHorizon, skyHorizon } from "@/app/utils/skyState";
+
+const worldPos = new THREE.Vector3();
 
 interface BodyNameProps {
   name: string;
@@ -75,12 +80,35 @@ export default function BodyName({
       Mars: "-translate-y-3 -translate-x-6",
     }[name] ?? "-translate-y-5";
 
+  // Hide labels of bodies below the sky-view horizon (no depth-mask planes).
+  const anchorRef = useRef<THREE.Group>(null);
+  const aboveRef = useRef(true);
+  const [aboveHorizon, setAboveHorizon] = useState(true);
+
+  useFrame(() => {
+    if (!skyHorizon.active) {
+      if (!aboveRef.current) {
+        aboveRef.current = true;
+        setAboveHorizon(true);
+      }
+      return;
+    }
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+    anchor.getWorldPosition(worldPos);
+    const above = isAboveHorizon(worldPos.x, worldPos.y, worldPos.z);
+    if (above !== aboveRef.current) {
+      aboveRef.current = above;
+      setAboveHorizon(above);
+    }
+  });
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const stopEvent = (e: any) => e.stopPropagation();
 
   return (
-    <>
-      {isTargeted ? (
+    <group ref={anchorRef}>
+      {aboveHorizon && (isTargeted ? (
         <>
           {/* Target Reticle at center of body */}
           <Html
@@ -116,7 +144,6 @@ export default function BodyName({
           position={[0, radius + 0.3, 0]}
           center
           zIndexRange={[10, 0]}
-          occlude="blending"
           pointerEvents="none"
           style={{ pointerEvents: "none" }}
         >
@@ -149,7 +176,6 @@ export default function BodyName({
           position={[0, radius + 0.5, 0]}
           center
           zIndexRange={[isVIP ? 5 : 2, 0]}
-          occlude="blending"
           pointerEvents="none"
           style={{ pointerEvents: "none" }}
         >
@@ -177,7 +203,7 @@ export default function BodyName({
             </div>
           </div>
         </Html>
-      )}
-    </>
+      ))}
+    </group>
   );
 }

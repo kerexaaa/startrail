@@ -79,7 +79,7 @@ export default function BodyInfo() {
                 exit={{ opacity: 0, y: 30 }}
                 transition={cardTransition}
                 style={{ willChange: "transform, opacity" }}
-                className="absolute bottom-0 left-0 w-full rounded-t-3xl p-5 lg:pb-5 lg:bottom-auto lg:left-[unset] lg:top-8 lg:right-8 lg:w-80 lg:rounded-[20px] glassmorphism glassmorphism-popover text-white shadow-[0_-10px_40px_rgba(0,0,0,0.4)] lg:shadow-2xl flex flex-col pointer-events-auto select-none"
+                className="absolute bottom-0 left-0 w-full rounded-t-3xl p-5 lg:pb-5 lg:bottom-auto lg:left-[unset] lg:top-8 lg:right-8 lg:w-80 lg:rounded-[20px] glassmorphism glassmorphism-panel text-white shadow-[0_-10px_40px_rgba(0,0,0,0.4)] lg:shadow-2xl flex flex-col pointer-events-auto select-none"
               >
                 <div className="relative pr-16">
                   <h2 className="text-xl lg:text-3xl font-bold mb-1 select-text">

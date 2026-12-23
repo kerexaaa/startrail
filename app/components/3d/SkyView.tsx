@@ -12,6 +12,10 @@ import {
   observerBasis,
   type ObserverBasis,
 } from "@/app/utils/skyMath";
+import {
+  setSkyHorizon,
+  setSkyHorizonInactive,
+} from "@/app/utils/skyState";
 
 // "Sky from here": puts the camera on Earth's surface at the observer's
 // latitude/longitude, oriented by local sidereal time, and renders an opaque
@@ -97,6 +101,11 @@ export default function SkyView() {
     const b = observerBasis(lat, lon, jd);
     basis.current = b;
     zenith.current.set(b.zenith[0], b.zenith[1], b.zenith[2]);
+    setSkyHorizon(
+      true,
+      [earthPos.current.x, earthPos.current.y, earthPos.current.z],
+      b.zenith,
+    );
   };
 
   useEffect(() => {
@@ -166,7 +175,10 @@ export default function SkyView() {
     }
 
     const ph = phase.current;
-    if (ph === "off") return;
+    if (ph === "off") {
+      setSkyHorizonInactive();
+      return;
+    }
 
     frameAcc.current += dt;
     if (frameAcc.current >= 0.1) {
