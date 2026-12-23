@@ -11,6 +11,7 @@ import useFetchMoons from "@/app/hooks/useFetchMoons";
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { usePlanetStore } from "@/app/states/usePlanetStore";
+import { useUIStore } from "@/app/states/useUIStore";
 
 const SHADOW_MAP_SIZE: [number, number] = [2048, 2048];
 const SHADOW_UPDATE_INTERVAL = 0.2; // seconds; positions move slowly, shadows do not need 60 Hz
@@ -21,6 +22,7 @@ const SHADOW_UPDATE_INTERVAL = 0.2; // seconds; positions move slowly, shadows d
 function ShadowThrottle() {
   const acc = useRef(SHADOW_UPDATE_INTERVAL);
   const first = useRef(true);
+  const inSky = useRef(false);
   useFrame((state, delta) => {
     const gl = state.gl;
     if (first.current) {
@@ -28,6 +30,19 @@ function ShadowThrottle() {
       gl.shadowMap.autoUpdate = false;
       gl.shadowMap.needsUpdate = true;
       acc.current = 0;
+      return;
+    }
+    // In the sky view the camera looks away from the heliocentric scene and
+    // the cube shadow map is invisible; skip its 6-face re-render entirely.
+    const sky = useUIStore.getState().skyEngaged;
+    if (sky) {
+      inSky.current = true;
+      return;
+    }
+    if (inSky.current) {
+      inSky.current = false;
+      acc.current = 0;
+      gl.shadowMap.needsUpdate = true;
       return;
     }
     acc.current += delta;

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { SPEED_STEPS } from "../constants";
+import { SPEED_STEPS, REAL_TIME_MULTIPLIER } from "../constants";
 import { usePlanetStore } from "../states/usePlanetStore";
 
 export function useTimeController() {
@@ -12,10 +12,11 @@ export function useTimeController() {
   const setMultiplierSave = usePlanetStore((s) => s.setMultiplierSave);
 
   const FULL_STEPS = useMemo(() => {
-    const negativeSteps = [...SPEED_STEPS].reverse().map((step) => ({
-      label: `-${step.label}`,
-      value: -step.value,
-    }));
+    const negativeSteps = [...SPEED_STEPS]
+      .reverse()
+      .map((step) => ({ label: `-${step.label}`, value: -step.value }))
+      // running the sky backwards at real-time pace makes no sense
+      .filter((step) => Math.abs(step.value) !== REAL_TIME_MULTIPLIER);
     return [...negativeSteps, ...SPEED_STEPS];
   }, []);
 

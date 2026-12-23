@@ -297,12 +297,22 @@ function computeVisible(lat: number, lon: number, date: Date): SkyItem[] {
   return items;
 }
 
+// The facing readout changes ~8 times a second while the camera turns; keep it
+// in its own tiny subscriber so the whole body list does not re-render.
+function SkyFacing() {
+  const viewAz = useUIStore((s) => s.skyViewAz);
+  const viewAlt = useUIStore((s) => s.skyViewAlt);
+  return (
+    <>
+      {cardinal(viewAz)} {Math.round(viewAz)}° alt {Math.round(viewAlt)}°
+    </>
+  );
+}
+
 export default function SkyHud() {
   const skyMode = useUIStore((s) => s.skyMode);
   const isFreeCam = useUIStore((s) => s.isFreeCam);
   const observer = useUIStore((s) => s.observer);
-  const viewAz = useUIStore((s) => s.skyViewAz);
-  const viewAlt = useUIStore((s) => s.skyViewAlt);
   const setSkyAim = useUIStore((s) => s.setSkyAim);
   const track = useUIStore((s) => s.skyTrack);
   const setSkyTrack = useUIStore((s) => s.setSkyTrack);
@@ -349,6 +359,7 @@ export default function SkyHud() {
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
+    second: "2-digit",
   });
   const latStr = `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}`;
   const lonStr = `${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}`;
@@ -371,7 +382,7 @@ export default function SkyHud() {
       <div className="font-mono text-[11px] text-white/70 flex items-center justify-between gap-2">
         <span>{timeText}</span>
         <span>
-          {cardinal(viewAz)} {Math.round(viewAz)}° alt {Math.round(viewAlt)}°
+          <SkyFacing />
         </span>
       </div>
       <div className="h-px bg-white/10" />

@@ -51,6 +51,23 @@ const dirs = entries.map((e) => {
 
 const tmp = new THREE.Vector3();
 
+// Remember the last written style per label so unchanged labels do not cause
+// style recalculations while the view rotates.
+const lastStyle = new Map<string, string>();
+
+function writeLabel(
+  id: string,
+  el: HTMLElement,
+  opacity: string,
+  transform?: string,
+) {
+  const key = transform ? `${opacity}|${transform}` : opacity;
+  if (lastStyle.get(id) === key) return;
+  lastStyle.set(id, key);
+  el.style.opacity = opacity;
+  if (transform) el.style.transform = transform;
+}
+
 export default function SkyLabelsProjector() {
   const acc = useRef(UPDATE_INTERVAL);
 
@@ -105,15 +122,19 @@ export default function SkyLabelsProjector() {
             }
             if (!hit) {
               placed.push({ x: sx, y: sy, w: e.w, h: e.h });
-              el.style.opacity = e.isStar ? "0.88" : "0.72";
-              el.style.transform = `translate(${(sx - e.w / 2).toFixed(1)}px, ${(sy - 12).toFixed(1)}px)`;
+              writeLabel(
+                e.id,
+                el,
+                e.isStar ? "0.88" : "0.72",
+                `translate(${(sx - e.w / 2).toFixed(1)}px, ${(sy - 12).toFixed(1)}px)`,
+              );
             } else {
               visible = false;
             }
           }
         }
       }
-      if (!visible) el.style.opacity = "0";
+      if (!visible) writeLabel(e.id, el, "0");
     }
   });
 

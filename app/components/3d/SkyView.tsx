@@ -5,6 +5,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import * as Astronomy from "astronomy-engine";
 import { useUIStore } from "@/app/states/useUIStore";
+import { usePlanetStore } from "@/app/states/usePlanetStore";
+import { REAL_TIME_MULTIPLIER } from "@/app/constants/ui";
 import { getSimDays, simDateFromDays } from "@/app/utils/simClock";
 import { mapAuToUnits, earthRadiusToUnits } from "@/app/utils/scale";
 import {
@@ -79,6 +81,7 @@ export default function SkyView() {
   const lastAimKey = useRef(0);
   const anglePublishAcc = useRef(0);
   const trackAcc = useRef(1);
+  const savedSpeed = useRef<number | null>(null);
   const minorTmp = useRef<OrbitalOut>({ x: 0, y: 0, z: 0, r: 1 });
   const dirTmp = useRef(new THREE.Vector3());
   const fovTarget = useRef(SKY_FOV);
@@ -189,6 +192,16 @@ export default function SkyView() {
       frameAcc.current = 1;
       phase.current = "enter";
       if (!useUIStore.getState().skyEngaged) setSkyEngaged(true);
+      // Sky mode locks the clock to real time so the sky drifts at its true
+      // 15 deg/hour instead of racing at the orbit-view speed.
+      const planet = usePlanetStore.getState();
+      savedSpeed.current = planet.timeMultiplier;
+      if (
+        planet.timeMultiplier !== 0 &&
+        planet.timeMultiplier !== REAL_TIME_MULTIPLIER
+      ) {
+        planet.setTimeMultiplier(REAL_TIME_MULTIPLIER);
+      }
     } else if (
       !skyMode &&
       (phase.current === "on" || phase.current === "enter")
@@ -198,6 +211,14 @@ export default function SkyView() {
       exitFrom.current.fov = cam.fov;
       anim.current = 0;
       phase.current = "exit";
+      // restore the orbit-view speed unless the user picked another one in sky
+      if (
+        savedSpeed.current !== null &&
+        usePlanetStore.getState().timeMultiplier === REAL_TIME_MULTIPLIER
+      ) {
+        usePlanetStore.getState().setTimeMultiplier(savedSpeed.current);
+      }
+      savedSpeed.current = null;
     }
 
     const ph = phase.current;
@@ -386,7 +407,7 @@ export default function SkyView() {
 
   return (
     <mesh ref={groundRef} visible={false}>
-      <circleGeometry args={[GROUND_RADIUS, 96]} />
+      <circleGeometry args={[GROUND_RADIUS, 64]} />
       <meshBasicMaterial
         ref={groundMatRef}
         color="#070d1a"
@@ -396,7 +417,7 @@ export default function SkyView() {
         side={THREE.DoubleSide}
       />
       <mesh position={[0, 0, 0.3]}>
-        <ringGeometry args={[GROUND_RADIUS - 60, GROUND_RADIUS - 6, 128]} />
+        <ringGeometry args={[GROUND_RADIUS - 60, GROUND_RADIUS - 6, 64]} />
         <meshBasicMaterial
           ref={horizonMatRef}
           color="#4a6aa8"

@@ -19,7 +19,11 @@ export const UNFOCUS_ZOOM_MULTIPLIER = 1.5;
 /** Default zoom for "pointer missed" on mobile (tap empty space) */
 export const MOBILE_DISMISS_ZOOM = 50;
 
+// Real time: one simulated second per real second (days per real second).
+export const REAL_TIME_MULTIPLIER = 1 / 86400;
+
 export const SPEED_STEPS = [
+  { label: "Real time", value: REAL_TIME_MULTIPLIER },
   { label: "1 hour/sec", value: 1 / 24 },
   { label: "6 hours/sec", value: 0.25 },
   { label: "12 hours/sec", value: 0.5 },
