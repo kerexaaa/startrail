@@ -45,7 +45,7 @@ export default function Sun() {
         isFocused={isFocused}
       >
         <mesh>
-          <sphereGeometry args={[SUN_VISUAL_RADIUS, 32, 32]} />
+          <sphereGeometry args={[SUN_VISUAL_RADIUS, isFocused ? 64 : 32, isFocused ? 64 : 32]} />
           <meshBasicMaterial map={texture} />
 
 

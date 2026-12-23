@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { BODY_DATA, PLANET_IDS } from "../constants";
 import { usePlanetStore } from "../states/usePlanetStore";
+import { MINOR_BODIES } from "../utils/minorOrbit";
 
 export function useBodyInfo() {
   const searchTarget = usePlanetStore((s) => s.searchTarget);
@@ -11,6 +12,23 @@ export function useBodyInfo() {
 
     if (BODY_DATA[searchTarget]) {
       return { info: BODY_DATA[searchTarget], name: searchTarget };
+    }
+
+    const minor = MINOR_BODIES.find((b) => b.name === searchTarget);
+    if (minor) {
+      const periodDays = 360 / minor.n;
+      const kindLabel =
+        minor.kind === "comet" ? "Periodic Comet" : "Main-belt Asteroid";
+      return {
+        info: {
+          type: kindLabel,
+          mass: { massValue: 0, massExponent: 0 },
+          temp: "Unknown",
+          fact: `Orbital period ${periodDays.toFixed(0)} days, eccentricity ${minor.e.toFixed(3)}, inclination ${minor.i.toFixed(1)}°.`,
+          description: `${minor.fullname} is a named small body propagated from JPL SBDB orbital elements. Approximate diameter ${minor.diameterKm} km, semi-major axis ${minor.a.toFixed(2)} AU.`,
+        },
+        name: searchTarget,
+      };
     }
 
     const apiMoon = apiMoons.find(

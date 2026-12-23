@@ -65,7 +65,8 @@ export default function CelestialBody({
   const proxyRadius = isGeneric
     ? radius * 2
     : Math.max(radius * 1.2, MIN_CLICK_RADIUS);
-  const segments = isGeneric ? 16 : 32;
+  // LOD: tiny far-away bodies keep 16 segments, the focused body smooths to 64
+  const segments = isFocused ? 64 : isGeneric ? 12 : 16;
   const { bodyUrl, ringUrl, ringScales } = getBodyTextureUrls(name);
   const bodyColor = useMemo(
     () => (isGeneric ? getMoonTint(name) : "#ffffff"),

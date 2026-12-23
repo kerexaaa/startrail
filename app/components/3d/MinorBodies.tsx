@@ -33,12 +33,16 @@ function MinorBodyView({
   body,
   hideOrbit,
   hideLabel,
+  interactive,
 }: {
   body: MinorBody;
   hideOrbit: boolean;
   hideLabel: boolean;
+  interactive: boolean;
 }) {
   const isComet = body.kind === "comet";
+  const setFocusedPlanet = usePlanetStore((s) => s.setFocusedPlanet);
+  const setSearchTarget = usePlanetStore((s) => s.setSearchTarget);
   const groupRef = useRef<THREE.Group>(null);
   const tailPivotRef = useRef<THREE.Group>(null);
   const acc = useRef(0);
@@ -52,6 +56,13 @@ function MinorBodyView({
     ? 0.22
     : Math.max(0.28, earthRadiusToUnits(body.diameterKm / 2 / EARTH_RADIUS_KM));
   const color = isComet ? "#c3ecff" : "#cfc5b4";
+
+  const focusMe = () => {
+    const g = groupRef.current;
+    if (!g) return;
+    setFocusedPlanet(g, Math.max(2.5, radius * 18));
+    setSearchTarget(body.name);
+  };
 
   const orbitGeo = useMemo(
     () => new THREE.BufferGeometry().setFromPoints(orbitPositions(body)),
@@ -104,9 +115,27 @@ function MinorBodyView({
     <>
       <group ref={groupRef}>
         <mesh>
-          <sphereGeometry args={[radius, 12, 12]} />
+          <sphereGeometry args={[radius, isComet ? 10 : 12, isComet ? 10 : 12]} />
           <meshBasicMaterial color={color} />
         </mesh>
+        {interactive && (
+          <mesh
+            onClick={(e) => {
+              e.stopPropagation();
+              focusMe();
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = "auto";
+            }}
+          >
+            <sphereGeometry args={[Math.max(radius * 3, 1.0), 8, 8]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        )}
         {isComet && tailGeo && (
           <group ref={tailPivotRef}>
             <line>
@@ -129,13 +158,18 @@ function MinorBodyView({
             pointerEvents="none"
             style={{ pointerEvents: "none" }}
           >
-            <div
-              className={`glassmorphism glassmorphism-popover px-1.5 py-0.5 rounded-md text-[8px] font-mono whitespace-nowrap select-none pointer-events-none ${
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (interactive) focusMe();
+              }}
+              className={`glassmorphism glassmorphism-popover pointer-events-auto px-1.5 py-0.5 rounded-md text-[8px] font-mono whitespace-nowrap select-none cursor-pointer ${
                 isComet ? "text-cyan-100/85" : "text-amber-50/75"
               }`}
             >
               {label}
-            </div>
+            </button>
           </Html>
         )}
       </group>
@@ -157,20 +191,27 @@ function MinorBodyView({
 export default function MinorBodies() {
   const skyEngaged = useUIStore((s) => s.skyEngaged);
   const focusedPlanet = usePlanetStore((s) => s.focusedPlanet);
+  const searchTarget = usePlanetStore((s) => s.searchTarget);
   const targetZoom = usePlanetStore((s) => s.targetZoom);
-  // Named minor bodies only get labels when the camera is close enough to the
-  // belt (or after zooming out of a focus), so the default view stays clean.
-  const hideLabel = skyEngaged || !!focusedPlanet || targetZoom > 125;
   return (
     <>
-      {MINOR_BODIES.map((b) => (
-        <MinorBodyView
-          key={b.name}
-          body={b}
-          hideOrbit={skyEngaged}
-          hideLabel={hideLabel}
-        />
-      ))}
+      {MINOR_BODIES.map((b) => {
+        const isTarget = searchTarget === b.name;
+        // Labels stay hidden in the default view and under the sky horizon;
+        // the selected minor body keeps its label while focused.
+        const hideLabel =
+          skyEngaged ||
+          (!isTarget && (!!focusedPlanet || targetZoom > 125));
+        return (
+          <MinorBodyView
+            key={b.name}
+            body={b}
+            hideOrbit={skyEngaged}
+            hideLabel={hideLabel}
+            interactive={!skyEngaged}
+          />
+        );
+      })}
     </>
   );
 }
