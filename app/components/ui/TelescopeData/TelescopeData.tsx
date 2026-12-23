@@ -67,7 +67,7 @@ export default function TelescopeData({
               >
                 <Button
                   onClick={() => setIsExpanded(true)}
-                  className="glassmorphism rounded-full px-5 py-3 flex items-center gap-3 text-white text-sm lg:text-base font-medium shadow-xl hover:bg-white/10 active:scale-95 transition"
+                  className="glassmorphism glassmorphism-popover rounded-full px-5 py-3 flex items-center gap-3 text-white text-sm lg:text-base font-medium shadow-xl hover:bg-white/10 active:scale-95 transition"
                 >
                   <Icon src={infoIcon} alt="Info" />
                   <span>
@@ -79,12 +79,13 @@ export default function TelescopeData({
             ) : (
               <motion.div
                 key="full-card"
-                data-refract
+                data-refract="1.5" data-refract-bezel="44" data-refract-dispersion="0.08" data-refract-magnify="0.05"
+                data-refract-blur="1.5"
                 initial={{ opacity: 0, y: -20, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -20, scale: 0.95 }}
                 transition={{ duration: 0.2 }}
-                className="pointer-events-auto p-6 glassmorphism rounded-2xl flex flex-col gap-4 text-white shadow-2xl w-[calc(100dvw-32px)] lg:w-full mx-auto"
+                className="pointer-events-auto p-6 glassmorphism glassmorphism-popover rounded-2xl flex flex-col gap-4 text-white shadow-2xl w-[calc(100dvw-32px)] lg:w-full mx-auto"
               >
                 <DataCardHeader
                   astroData={astroData}

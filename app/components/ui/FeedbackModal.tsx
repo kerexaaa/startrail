@@ -68,7 +68,8 @@ export default function FeedbackModal() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="feedback-title"
-            data-refract
+            data-refract="1.5" data-refract-bezel="44" data-refract-dispersion="0.08" data-refract-magnify="0.05"
+            data-refract-blur="1.5"
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -77,7 +78,7 @@ export default function FeedbackModal() {
               bounce: 0.3,
               duration: DEFAULT_TRANSITION_DURATION,
             }}
-            className="relative w-full max-w-md flex flex-col glassmorphism rounded-2xl text-white shadow-2xl overflow-visible"
+            className="relative w-full max-w-md flex flex-col glassmorphism glassmorphism-popover rounded-2xl text-white shadow-2xl overflow-visible"
             onWheelCapture={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
           >

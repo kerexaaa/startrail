@@ -25,14 +25,15 @@ export default function Menu() {
         role="dialog"
         aria-modal="true"
         aria-label="Startrail menu"
-        data-refract
+        data-refract="1.5" data-refract-bezel="44" data-refract-dispersion="0.08" data-refract-magnify="0.05"
+        data-refract-blur="1.5"
         initial={{ opacity: 0, scale: 0.95, y: -30, x: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: -30, x: 30 }}
         transition={{
           duration: DEFAULT_TRANSITION_DURATION,
         }}
-        className="fixed top-4 right-4 z-50 w-[calc(100vw-32px)] sm:w-80 max-h-[85vh] glassmorphism rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        className="fixed top-4 right-4 z-50 w-[calc(100vw-32px)] sm:w-80 max-h-[85vh] glassmorphism glassmorphism-popover rounded-2xl shadow-2xl flex flex-col overflow-hidden"
       >
         <div className="flex items-center justify-between p-4 ">
           <div className="text-2xl lg:text-3xl text-white font-extralight tracking-wide">

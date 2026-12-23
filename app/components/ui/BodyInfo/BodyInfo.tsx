@@ -56,7 +56,7 @@ export default function BodyInfo() {
               >
                 <Button
                   onClick={() => setIsExpanded(true)}
-                  className="glassmorphism rounded-full px-6 py-3 flex items-center gap-3 text-white shadow-2xl hover:bg-white/10 active:bg-white/10 transition"
+                  className="glassmorphism glassmorphism-popover rounded-full px-6 py-3 flex items-center gap-3 text-white shadow-2xl hover:bg-white/10 active:bg-white/10 transition"
                 >
                   <Icon
                     src={dropdownIcon}
@@ -71,14 +71,15 @@ export default function BodyInfo() {
             ) : (
               <motion.div
                 key="full-card"
-                data-refract
+                data-refract="1.5" data-refract-bezel="44" data-refract-dispersion="0.08" data-refract-magnify="0.05"
+                data-refract-blur="1.5"
                 onWheelCapture={(e) => e.stopPropagation()}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 30 }}
                 transition={cardTransition}
                 style={{ willChange: "transform, opacity" }}
-                className="absolute bottom-0 left-0 w-full rounded-t-3xl p-5 lg:pb-5 lg:bottom-auto lg:left-[unset] lg:top-8 lg:right-8 lg:w-80 lg:rounded-[20px] glassmorphism text-white shadow-[0_-10px_40px_rgba(0,0,0,0.4)] lg:shadow-2xl flex flex-col pointer-events-auto select-none"
+                className="absolute bottom-0 left-0 w-full rounded-t-3xl p-5 lg:pb-5 lg:bottom-auto lg:left-[unset] lg:top-8 lg:right-8 lg:w-80 lg:rounded-[20px] glassmorphism glassmorphism-popover text-white shadow-[0_-10px_40px_rgba(0,0,0,0.4)] lg:shadow-2xl flex flex-col pointer-events-auto select-none"
               >
                 <div className="relative pr-16">
                   <h2 className="text-xl lg:text-3xl font-bold mb-1 select-text">

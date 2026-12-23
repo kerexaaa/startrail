@@ -58,68 +58,67 @@ input {
 }
 
 /* ============================================================
-   Liquid Glass
-   Adapted from Apple's Liquid Glass design principles:
-   translucent material for the control/navigation layer,
-   light refraction via backdrop-filter, specular rim highlight,
-   soft depth shadow, and accessibility fallbacks.
+   Liquid Glass (Apple reference material, xenitv1 skill)
+   Tinted translucent fill + specular sheen (background-image) +
+   uneven refraction rim (::before). No solid border. Refraction +
+   live backdrop bending via public/refraction.js on [data-refract].
    ============================================================ */
 .glassmorphism {
   isolation: isolate;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 22%, rgba(255, 255, 255, 0.03) 100%),
-    linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0) 65%),
-    rgba(150, 170, 200, 0.06);
-  -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.5);
-  backdrop-filter: blur(24px) saturate(200%) brightness(1.5);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(16, 18, 24, 0.34);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.03) 34%,
+    transparent 62%
+  );
+  -webkit-backdrop-filter: saturate(170%) blur(10px);
+  backdrop-filter: saturate(170%) blur(10px);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.1),
-    inset 0 0 20px rgba(255, 255, 255, 0.04),
-    0 0 24px rgba(120, 160, 220, 0.08),
-    0 12px 40px -10px rgba(0, 0, 0, 0.65),
-    0 2px 8px rgba(0, 0, 0, 0.4);
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    0 0 0 0.5px rgba(255, 255, 255, 0.12),
+    0 10px 34px rgba(0, 0, 0, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
-/* specular rim: bright top-left edge fading around the contour */
+/* rim: thin gradient edge, brightest upper-left, faint mid, picks up lower-right */
 .glassmorphism::before {
   content: "";
   position: absolute;
   inset: 0;
-  padding: 1px;
+  z-index: 1;
   border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.75) 0%,
-    rgba(255, 255, 255, 0.18) 18%,
-    rgba(255, 255, 255, 0) 48%,
-    rgba(255, 255, 255, 0.12) 78%,
-    rgba(255, 255, 255, 0.4) 100%
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.04) 40%,
+    rgba(255, 255, 255, 0.45) 100%
   );
   -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
-/* Popovers (dropdowns) sit above other glass, so give them a denser body */
-.glassmorphism-popover {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.07) 30%, rgba(255, 255, 255, 0.04) 100%),
-    linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0) 65%),
-    rgba(10, 12, 18, 0.5);
-  -webkit-backdrop-filter: blur(30px) saturate(210%) brightness(1.4);
-  backdrop-filter: blur(30px) saturate(210%) brightness(1.4);
-  border-color: rgba(255, 255, 255, 0.26);
+/* while refraction.js bends the backdrop, lower the tint so the bend shows */
+.glassmorphism.is-refracting {
+  background-color: rgba(10, 12, 16, 0.14);
+}
+
+/* popovers / text-heavy panels keep a denser tint even while bending */
+.glassmorphism-popover,
+.glassmorphism-popover.is-refracting {
+  background-color: rgba(30, 30, 34, 0.72);
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .glassmorphism,
   .glassmorphism-popover {
-    background: rgba(18, 20, 24, 0.94);
+    background-color: rgba(32, 32, 36, 0.94);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -128,8 +127,10 @@ input {
 @media (prefers-contrast: more) {
   .glassmorphism,
   .glassmorphism-popover {
-    border-color: rgba(255, 255, 255, 0.45);
-    background: rgba(10, 11, 14, 0.9);
+    background-color: rgba(12, 12, 14, 0.92);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+      0 10px 34px rgba(0, 0, 0, 0.6);
   }
 }
 
