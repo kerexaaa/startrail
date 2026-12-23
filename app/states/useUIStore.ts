@@ -50,6 +50,9 @@ interface UIStore {
   setSkyViewAngles: (az: number, alt: number) => void;
   skyAim: { az: number; alt: number; key: number } | null;
   setSkyAim: (az: number, alt: number) => void;
+  // when set, the sky camera keeps following this body as the sim clock runs
+  skyTrack: string | null;
+  setSkyTrack: (name: string | null) => void;
 
   hapticEnabled: boolean;
   setHapticEnabled: (val: boolean) => void;
@@ -112,6 +115,8 @@ export const useUIStore = create<UIStore>((set) => ({
   setSkyViewAngles: (az, alt) => set({ skyViewAz: az, skyViewAlt: alt }),
   skyAim: null,
   setSkyAim: (az, alt) => set({ skyAim: { az, alt, key: Date.now() } }),
+  skyTrack: null,
+  setSkyTrack: (name) => set({ skyTrack: name }),
 
   hapticEnabled: true,
   setHapticEnabled: (val) => set({ hapticEnabled: val }),

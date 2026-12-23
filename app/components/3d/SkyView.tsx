@@ -16,6 +16,12 @@ import {
   setSkyHorizon,
   setSkyHorizonInactive,
 } from "@/app/utils/skyState";
+import { getSkyBody } from "@/app/utils/skyBodies";
+import {
+  MINOR_BODIES,
+  eclipticPosition,
+  type OrbitalOut,
+} from "@/app/utils/minorOrbit";
 
 // "Sky from here": puts the camera on Earth's surface at the observer's
 // latitude/longitude, oriented by local sidereal time, and renders an opaque
@@ -72,6 +78,9 @@ export default function SkyView() {
   const pitchTarget = useRef(DEFAULT_PITCH);
   const lastAimKey = useRef(0);
   const anglePublishAcc = useRef(0);
+  const trackAcc = useRef(1);
+  const minorTmp = useRef<OrbitalOut>({ x: 0, y: 0, z: 0, r: 1 });
+  const dirTmp = useRef(new THREE.Vector3());
   const fovTarget = useRef(SKY_FOV);
   const dragging = useRef(false);
   const lastPointer = useRef({ x: 0, y: 0 });
@@ -129,6 +138,10 @@ export default function SkyView() {
       const dx = e.clientX - lastPointer.current.x;
       const dy = e.clientY - lastPointer.current.y;
       lastPointer.current = { x: e.clientX, y: e.clientY };
+      if (dx !== 0 || dy !== 0) {
+        const st = useUIStore.getState();
+        if (st.skyTrack) st.setSkyTrack(null);
+      }
       yaw.current -= dx * DEG_PER_PX;
       pitch.current = clamp(pitch.current + dy * DEG_PER_PX, -85, 88);
       yawTarget.current = yaw.current;
@@ -239,6 +252,60 @@ export default function SkyView() {
         yawTarget.current = aim.az;
         pitchTarget.current = clamp(aim.alt, -85, 88);
       }
+      // optional tracking: follow the chosen body as time advances (5 Hz)
+      const trackName = useUIStore.getState().skyTrack;
+      if (trackName) {
+        trackAcc.current += dt;
+        if (trackAcc.current >= 0.2) {
+          trackAcc.current = 0;
+          const lat = observer?.lat ?? FALLBACK_LAT;
+          const lon = observer?.lon ?? FALLBACK_LON;
+          const date = simDateFromDays(getSimDays());
+          let az: number | null = null;
+          let alt: number | null = null;
+          const skyBody = getSkyBody(trackName);
+          if (skyBody) {
+            const obs = new Astronomy.Observer(lat, lon, 0);
+            const eq = Astronomy.Equator(skyBody, date, obs, true, true);
+            const hor = Astronomy.Horizon(date, obs, eq.ra, eq.dec, "normal");
+            az = hor.azimuth;
+            alt = hor.altitude;
+          } else {
+            const mb = MINOR_BODIES.find((b) => b.name === trackName);
+            if (mb) {
+              const jd = date.getTime() / 86400000 + MS_TO_JD_OFFSET;
+              const ee = Astronomy.Ecliptic(
+                Astronomy.HelioVector(Astronomy.Body.Earth, date),
+              ).vec;
+              const pos = minorTmp.current;
+              eclipticPosition(mb, jd, pos);
+              // scene vector from Earth (x = ecl.x, y = ecl.z, z = -ecl.y)
+              dirTmp.current.set(pos.x - ee.x, pos.z - ee.z, -(pos.y - ee.y));
+              dirTmp.current.normalize();
+              const v = dirTmp.current;
+              const b = basis.current;
+              const sinAlt =
+                v.x * b.zenith[0] + v.y * b.zenith[1] + v.z * b.zenith[2];
+              const altRad = Math.asin(clamp(sinAlt, -1, 1));
+              const east =
+                v.x * b.east[0] + v.y * b.east[1] + v.z * b.east[2];
+              const north =
+                v.x * b.north[0] + v.y * b.north[1] + v.z * b.north[2];
+              az = (((Math.atan2(east, north) * 180) / Math.PI) % 360 + 360) % 360;
+              alt = (altRad * 180) / Math.PI;
+            }
+          }
+          if (az !== null && alt !== null) {
+            if (alt < -3) {
+              useUIStore.getState().setSkyTrack(null);
+            } else {
+              yawTarget.current = az;
+              pitchTarget.current = clamp(alt, -85, 88);
+            }
+          }
+        }
+      }
+
       const dYaw = ((yawTarget.current - yaw.current + 540) % 360) - 180;
       const dPitch = pitchTarget.current - pitch.current;
       if (Math.abs(dYaw) > 0.05 || Math.abs(dPitch) > 0.05) {
