@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import useParentPlanetName from "@/app/hooks/useParentPlanetName";
@@ -7,8 +7,28 @@ import { Html } from "@react-three/drei";
 import { BODY_DATA } from "../../constants/index";
 import { getEnglishPlanetName } from "@/app/utils/bodies";
 import { isAboveHorizon, skyHorizon } from "@/app/utils/skyState";
+import {
+  removeLabelBox,
+  resolveLabelCollision,
+  updateLabelBox,
+} from "@/app/utils/labelLayout";
 
 const worldPos = new THREE.Vector3();
+const projPos = new THREE.Vector3();
+
+// Higher priority wins when two labels overlap on screen.
+const PLANET_PRIORITY: Record<string, number> = {
+  Sun: 100,
+  Jupiter: 92,
+  Saturn: 88,
+  Earth: 84,
+  Mars: 78,
+  Venus: 72,
+  Mercury: 62,
+  Uranus: 52,
+  Neptune: 46,
+  Pluto: 34,
+};
 
 interface BodyNameProps {
   name: string;
@@ -70,36 +90,82 @@ export default function BodyName({
       ? "opacity-30 scale-95"
       : "opacity-100";
 
-  // Inner planets crowd around the Sun at default zoom: nudge their chips in
-  // screen space (below / higher / sideways) so each label stays readable.
-  const labelOffset =
-    {
-      Mercury: "translate-y-4",
-      Venus: "-translate-y-10",
-      Earth: "-translate-y-8 translate-x-6",
-      Mars: "-translate-y-3 -translate-x-6",
-    }[name] ?? "-translate-y-5";
-
   // Hide labels of bodies below the sky-view horizon (no depth-mask planes).
   const anchorRef = useRef<THREE.Group>(null);
   const aboveRef = useRef(true);
   const [aboveHorizon, setAboveHorizon] = useState(true);
+  const collideRef = useRef(true);
+  const [labelFree, setLabelFree] = useState(true);
+  const boxAcc = useRef(0);
 
-  useFrame(() => {
-    if (!skyHorizon.active) {
-      if (!aboveRef.current) {
-        aboveRef.current = true;
-        setAboveHorizon(true);
-      }
-      return;
-    }
+  const labelActive =
+    isTargeted ||
+    isParentFocused ||
+    (shouldShow && !isOtherPlanetSelected);
+
+  useEffect(() => {
+    return () => removeLabelBox(name);
+  }, [name]);
+
+  useFrame((state, delta) => {
     const anchor = anchorRef.current;
     if (!anchor) return;
     anchor.getWorldPosition(worldPos);
-    const above = isAboveHorizon(worldPos.x, worldPos.y, worldPos.z);
-    if (above !== aboveRef.current) {
-      aboveRef.current = above;
-      setAboveHorizon(above);
+
+    if (skyHorizon.active) {
+      const above = isAboveHorizon(worldPos.x, worldPos.y, worldPos.z);
+      if (above !== aboveRef.current) {
+        aboveRef.current = above;
+        setAboveHorizon(above);
+      }
+    } else if (!aboveRef.current) {
+      aboveRef.current = true;
+      setAboveHorizon(true);
+    }
+
+    // screen-space collision check ~10 Hz
+    boxAcc.current += delta;
+    if (boxAcc.current < 0.1) return;
+    boxAcc.current = 0;
+    if (!labelActive || !aboveRef.current) {
+      updateLabelBox(name, 0, 0, 0, 0, 0, false);
+      if (!collideRef.current) {
+        collideRef.current = true;
+        setLabelFree(true);
+      }
+      return;
+    }
+    const cam = state.camera as THREE.PerspectiveCamera;
+    projPos.copy(worldPos).project(cam);
+    const onScreen =
+      projPos.z > -1 && projPos.z < 1 &&
+      projPos.x > -1.2 && projPos.x < 1.2 &&
+      projPos.y > -1.2 && projPos.y < 1.2;
+    if (!onScreen) {
+      updateLabelBox(name, 0, 0, 0, 0, 0, false);
+      if (!collideRef.current) {
+        collideRef.current = true;
+        setLabelFree(true);
+      }
+      return;
+    }
+    const sx = (projPos.x * 0.5 + 0.5) * state.size.width;
+    const sy = (-projPos.y * 0.5 + 0.5) * state.size.height;
+    const w = Math.max(28, name.length * 6.4 + 18);
+    const h = 22;
+    const yOffset = isTargeted ? 44 : isParentFocused ? 20 : 28;
+    const priority = isTargeted
+      ? 400
+      : isParentFocused
+        ? isMajorMoon
+          ? 18
+          : 12
+        : (PLANET_PRIORITY[name] ?? 40);
+    updateLabelBox(name, sx, sy - yOffset, w, h, priority, true);
+    const free = resolveLabelCollision(name);
+    if (free !== collideRef.current) {
+      collideRef.current = free;
+      setLabelFree(free);
     }
   });
 
@@ -108,7 +174,7 @@ export default function BodyName({
 
   return (
     <group ref={anchorRef}>
-      {aboveHorizon && (isTargeted ? (
+      {aboveHorizon && labelFree && (isTargeted ? (
         <>
           {/* Target Reticle at center of body */}
           <Html
@@ -180,7 +246,7 @@ export default function BodyName({
           style={{ pointerEvents: "none" }}
         >
           <div
-            className={`transition duration-300 pointer-events-none select-none ${labelOffset} ${opacityStyle}`}
+            className={`transition duration-300 pointer-events-none select-none -translate-y-5 ${opacityStyle}`}
           >
             <div className="flex flex-col items-center">
               <button type="button"
