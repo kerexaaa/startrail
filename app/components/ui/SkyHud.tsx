@@ -51,6 +51,96 @@ function angularSeparation(
   return (Math.acos(Math.min(1, Math.max(-1, cos))) * 180) / Math.PI;
 }
 
+
+// Oppositions of outer planets and greatest elongations of Mercury/Venus.
+// Uses heliocentric ecliptic vectors only (no observer needed).
+function computeHighlights(date: Date): SkyEvent[] {
+  const events: SkyEvent[] = [];
+  const start = date.getTime();
+  const outer: { name: string; body: Astronomy.Body; span: number }[] = [
+    { name: "Mars", body: Astronomy.Body.Mars, span: 800 },
+    { name: "Jupiter", body: Astronomy.Body.Jupiter, span: 420 },
+    { name: "Saturn", body: Astronomy.Body.Saturn, span: 420 },
+    { name: "Uranus", body: Astronomy.Body.Uranus, span: 420 },
+    { name: "Neptune", body: Astronomy.Body.Neptune, span: 420 },
+  ];
+
+  const elongation = (body: Astronomy.Body, t: number) => {
+    const dt = new Date(t);
+    const e = Astronomy.HelioVector(Astronomy.Body.Earth, dt);
+    const p = Astronomy.HelioVector(body, dt);
+    const px = p.x - e.x;
+    const py = p.y - e.y;
+    const pz = p.z - e.z;
+    const sx = -e.x;
+    const sy = -e.y;
+    const sz = -e.z;
+    const dot = px * sx + py * sy + pz * sz;
+    const len = Math.hypot(px, py, pz) * Math.hypot(sx, sy, sz) || 1;
+    const sep = (Math.acos(Math.min(1, Math.max(-1, dot / len))) * 180) / Math.PI;
+    const east = sx * py - sy * px > 0;
+    return { sep, east };
+  };
+
+  for (const { name, body, span } of outer) {
+    let best = -1;
+    let bestT = 0;
+    for (let d = 0; d <= span; d += 4) {
+      const t = start + d * DAY_MS;
+      const s = elongation(body, t).sep;
+      if (s > best) {
+        best = s;
+        bestT = t;
+      }
+    }
+    let fineBest = -1;
+    let fineT = bestT;
+    for (let k = -4; k <= 4; k++) {
+      const t = bestT + (k * DAY_MS) / 4;
+      const s = elongation(body, t).sep;
+      if (s > fineBest) {
+        fineBest = s;
+        fineT = t;
+      }
+    }
+    if (fineBest > 160) {
+      events.push({
+        label: `${name} opposition`,
+        detail: "",
+        date: new Date(fineT),
+      });
+    }
+  }
+
+  const inner: { name: string; body: Astronomy.Body; min: number }[] = [
+    { name: "Mercury", body: Astronomy.Body.Mercury, min: 15 },
+    { name: "Venus", body: Astronomy.Body.Venus, min: 40 },
+  ];
+  for (const { name, body, min } of inner) {
+    const samples: { t: number; sep: number; east: boolean }[] = [];
+    for (let d = 0; d <= 220; d += 2) {
+      const t = start + d * DAY_MS;
+      const e = elongation(body, t);
+      samples.push({ t, sep: e.sep, east: e.east });
+    }
+    for (let i = 1; i < samples.length - 1; i++) {
+      const a = samples[i - 1];
+      const b = samples[i];
+      const c = samples[i + 1];
+      if (b.sep >= a.sep && b.sep >= c.sep && b.sep > min) {
+        events.push({
+          label: `${name} greatest elongation`,
+          detail: `${b.sep.toFixed(0)}° ${b.east ? "E" : "W"}`,
+          date: new Date(b.t),
+        });
+        break;
+      }
+    }
+  }
+
+  return events;
+}
+
 function computeEvents(lat: number, lon: number, date: Date): SkyEvent[] {
   const events: SkyEvent[] = [];
   const observer = new Astronomy.Observer(lat, lon, 0);
@@ -110,6 +200,12 @@ function computeEvents(lat: number, lon: number, date: Date): SkyEvent[] {
     }
   } catch {
     /* keep whatever events we have */
+  }
+
+  try {
+    events.push(...computeHighlights(date));
+  } catch {
+    /* highlights unavailable, keep the rest */
   }
 
   events.sort((x, y) => x.date.getTime() - y.date.getTime());
@@ -231,8 +327,11 @@ export default function SkyHud() {
     void dayKey;
     const all = computeEvents(lat, lon, getSimDate());
     const conjunctions = all.filter((e) => e.label.includes("+")).slice(0, 2);
-    const phase = all.find((e) => !e.label.includes("+"));
-    const picked = phase ? [...conjunctions, phase] : conjunctions;
+    const phase = all.find((e) => !e.label.includes("+") && !/opposition|elongation/.test(e.label));
+    const highlight = all.find((e) => /opposition|elongation/.test(e.label));
+    const picked = [...conjunctions];
+    if (phase) picked.push(phase);
+    if (highlight) picked.push(highlight);
     picked.sort((a, b) => a.date.getTime() - b.date.getTime());
     return picked;
   }, [active, lat, lon, dayKey]);
