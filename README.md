@@ -104,4 +104,7 @@ Planet and moon textures are based on these open resources. Please respect their
 - Planet and moon texture maps: [Solar System Scope](https://www.solarsystemscope.com/textures/)
 - Uranus rings, Europa, Titan, Callisto and Io: texture maps by the respective DeviantArt authors (source links are in the project history)
 
+- Minor-body orbital elements (named asteroids, periodic comets): [JPL Small-Body Database](https://ssd-api.jpl.nasa.gov/) (public data)
+- Star and constellation data (planned sky mode): [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn, BSD-3-Clause
+
 Built with [Next.js](https://nextjs.org), [Three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs) and [astronomy-engine](https://github.com/cosinekitty/astronomy).

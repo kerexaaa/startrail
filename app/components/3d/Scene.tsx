@@ -1,6 +1,7 @@
 import Sun from "./Sun";
 import PlanetSystem from "./PlanetSystem";
 import AsteroidBelt from "./AsteroidBelt";
+import MinorBodies from "./MinorBodies";
 import CameraRig from "./CameraRig";
 import SimClock from "./SimClock";
 import { Stars } from "@react-three/drei";
@@ -41,6 +42,7 @@ export default function Scene() {
 
       <Sun />
       <PlanetSystem />
+      <MinorBodies />
       <AsteroidBelt />
     </>
   );
