@@ -316,6 +316,7 @@ export default function SkyHud() {
   const setSkyAim = useUIStore((s) => s.setSkyAim);
   const track = useUIStore((s) => s.skyTrack);
   const setSkyTrack = useUIStore((s) => s.setSkyTrack);
+  const showMinorBodies = useUIStore((s) => s.showMinorBodies);
 
   const [tick, setTick] = useState(0);
   const active = skyMode && !isFreeCam;
@@ -349,8 +350,9 @@ export default function SkyHud() {
     if (!active) return [];
     // tick re-runs this every second so the list follows the sim clock
     void tick;
-    return computeVisible(lat, lon, getSimDate());
-  }, [active, lat, lon, tick]);
+    const all = computeVisible(lat, lon, getSimDate());
+    return showMinorBodies ? all : all.filter((it) => it.kind !== "minor");
+  }, [active, lat, lon, tick, showMinorBodies]);
 
   if (!active) return null;
 
