@@ -30,6 +30,99 @@ type SkyItem = {
   mag: number | null;
 };
 
+
+type SkyEvent = { label: string; detail: string; date: Date };
+
+const EVENT_BODIES = SKY_BODIES.filter((b) => b.name !== "Sun");
+const DAY_MS = 86400000;
+const CONJUNCTION_LIMIT_DEG = 3;
+
+function angularSeparation(
+  a: { ra: number; dec: number },
+  b: { ra: number; dec: number },
+) {
+  const ra1 = (a.ra * Math.PI) / 180;
+  const dec1 = (a.dec * Math.PI) / 180;
+  const ra2 = (b.ra * Math.PI) / 180;
+  const dec2 = (b.dec * Math.PI) / 180;
+  const cos =
+    Math.sin(dec1) * Math.sin(dec2) +
+    Math.cos(dec1) * Math.cos(dec2) * Math.cos(ra1 - ra2);
+  return (Math.acos(Math.min(1, Math.max(-1, cos))) * 180) / Math.PI;
+}
+
+function computeEvents(lat: number, lon: number, date: Date): SkyEvent[] {
+  const events: SkyEvent[] = [];
+  const observer = new Astronomy.Observer(lat, lon, 0);
+
+  // lunar phases
+  try {
+    const full = Astronomy.SearchMoonPhase(180, date, 30);
+    if (full) events.push({ label: "Full moon", detail: "", date: full.date });
+    const newMoon = Astronomy.SearchMoonPhase(0, date, 30);
+    if (newMoon) events.push({ label: "New moon", detail: "", date: newMoon.date });
+  } catch {
+    /* phases unavailable, keep conjunctions */
+  }
+
+  // close pairings over the next two weeks (daily samples, 9 bodies)
+  try {
+    const days = 14;
+    const names = EVENT_BODIES.map((b) => b.name);
+    const samples: { t: number; pos: Record<string, { ra: number; dec: number }> }[] = [];
+    for (let d = 0; d <= days; d++) {
+      const dt = new Date(date.getTime() + d * DAY_MS);
+      const pos: Record<string, { ra: number; dec: number }> = {};
+      for (const b of EVENT_BODIES) {
+        try {
+          const eq = Astronomy.Equator(b.body, dt, observer, true, true);
+          pos[b.name] = { ra: eq.ra, dec: eq.dec };
+        } catch {
+          /* skip body */
+        }
+      }
+      samples.push({ t: dt.getTime(), pos });
+    }
+    for (let i = 0; i < names.length; i++) {
+      for (let j = i + 1; j < names.length; j++) {
+        const a = names[i];
+        const b = names[j];
+        let best = Infinity;
+        let bestT = 0;
+        for (const s of samples) {
+          const pa = s.pos[a];
+          const pb = s.pos[b];
+          if (!pa || !pb) continue;
+          const sep = angularSeparation(pa, pb);
+          if (sep < best) {
+            best = sep;
+            bestT = s.t;
+          }
+        }
+        if (best < CONJUNCTION_LIMIT_DEG && bestT > date.getTime() - DAY_MS) {
+          events.push({
+            label: `${a} + ${b}`,
+            detail: `${best.toFixed(1)}°`,
+            date: new Date(bestT),
+          });
+        }
+      }
+    }
+  } catch {
+    /* keep whatever events we have */
+  }
+
+  events.sort((x, y) => x.date.getTime() - y.date.getTime());
+  return events;
+}
+
+function formatEventDay(d: Date, now: Date) {
+  const diff = d.getTime() - now.getTime();
+  if (diff < DAY_MS) return "today";
+  if (diff < 2 * DAY_MS) return "tomorrow";
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
 function cardinal(az: number) {
   const a = ((az % 360) + 360) % 360;
   return CARDINALS[Math.round(a / 45) % 8];
@@ -131,6 +224,18 @@ export default function SkyHud() {
   const lon = observer?.lon ?? 24.754;
 
   const date = getSimDate();
+  const dayKey = Math.floor(date.getTime() / 86400000);
+  const events = useMemo(() => {
+    if (!active) return [];
+    // recomputed once per simulated day (ephemeris sampling ~135 calls)
+    void dayKey;
+    const all = computeEvents(lat, lon, getSimDate());
+    const conjunctions = all.filter((e) => e.label.includes("+")).slice(0, 2);
+    const phase = all.find((e) => !e.label.includes("+"));
+    const picked = phase ? [...conjunctions, phase] : conjunctions;
+    picked.sort((a, b) => a.date.getTime() - b.date.getTime());
+    return picked;
+  }, [active, lat, lon, dayKey]);
   const items = useMemo(() => {
     if (!active) return [];
     // tick re-runs this every second so the list follows the sim clock
@@ -176,7 +281,7 @@ export default function SkyHud() {
           Nothing bright is above the horizon right now.
         </div>
       ) : (
-        <ul className="flex flex-col gap-1 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+        <ul className="flex flex-col gap-1 max-h-56 overflow-y-auto custom-scrollbar pr-1">
           {items.map((it) => {
             const isTracked = track === it.name;
             const meta =
@@ -230,6 +335,30 @@ export default function SkyHud() {
       <div className="text-[10px] text-white/40">
         Click to aim, click again to track as time runs
       </div>
+      {events.length > 0 && (
+        <>
+          <div className="h-px bg-white/10" />
+          <div className="text-[11px] font-medium text-white/60">Soon</div>
+          <ul className="flex flex-col gap-1">
+            {events.map((ev) => (
+              <li
+                key={`${ev.label}-${ev.date.getTime()}`}
+                className="flex items-baseline justify-between gap-2"
+              >
+                <span className="text-white/85">
+                  {ev.label}
+                  {ev.detail ? (
+                    <span className="text-white/45"> {ev.detail}</span>
+                  ) : null}
+                </span>
+                <span className="font-mono text-[10px] text-blue-200/80 whitespace-nowrap">
+                  {formatEventDay(ev.date, date)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }
