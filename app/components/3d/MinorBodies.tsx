@@ -9,6 +9,7 @@ import { mapAuToUnits, earthRadiusToUnits } from "@/app/utils/scale";
 import { getSimDays, simDateFromDays } from "@/app/utils/simClock";
 import { EARTH_RADIUS_KM } from "@/app/constants";
 import { useUIStore } from "@/app/states/useUIStore";
+import { usePlanetStore } from "@/app/states/usePlanetStore";
 
 // Named asteroids of the main belt + periodic comets. Orbital elements come
 // from JPL SBDB (J2000 ecliptic, epoch in JD) and are propagated with a plain
@@ -227,6 +228,11 @@ function MinorBodyView({
 
 export default function MinorBodies() {
   const skyEngaged = useUIStore((s) => s.skyEngaged);
+  const focusedPlanet = usePlanetStore((s) => s.focusedPlanet);
+  const targetZoom = usePlanetStore((s) => s.targetZoom);
+  // Named minor bodies only get labels when the camera is close enough to the
+  // belt (or after zooming out of a focus), so the default view stays clean.
+  const hideLabel = skyEngaged || !!focusedPlanet || targetZoom > 125;
   return (
     <>
       {bodies.map((b) => (
@@ -234,7 +240,7 @@ export default function MinorBodies() {
           key={b.name}
           body={b}
           hideOrbit={skyEngaged}
-          hideLabel={skyEngaged}
+          hideLabel={hideLabel}
         />
       ))}
     </>

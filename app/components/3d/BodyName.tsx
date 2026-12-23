@@ -43,7 +43,7 @@ export default function BodyName({
     ? isVisible
       ? "opacity-100 scale-105"
       : isOtherPlanetSelected
-        ? "opacity-30 scale-90"
+        ? "opacity-0 scale-90"
         : "opacity-100"
     : "opacity-0";
 
@@ -163,7 +163,7 @@ export default function BodyName({
                 stopEvent(e);
                 if (onLabelClick) onLabelClick();
               }}
-              className={`glassmorphism glassmorphism-popover text-[8px] font-semibold font-mono px-1.5 py-0.5 rounded-md pointer-events-auto cursor-pointer transition hover:scale-110 ${
+              className={`glassmorphism glassmorphism-popover text-[8px] font-semibold font-mono px-1.5 py-0.5 rounded-md pointer-events-auto cursor-pointer transition hover:brightness-110 ${
                 isMajorMoon ? "text-cyan-200" : "text-neutral-300"
               }`}
             >
@@ -196,7 +196,7 @@ export default function BodyName({
                   stopEvent(e);
                   if (onLabelClick) onLabelClick();
                 }}
-                className="glassmorphism glassmorphism-popover text-white text-[10px] font-mono px-2 py-1 rounded-md whitespace-nowrap pointer-events-auto cursor-pointer hover:scale-110 transition-transform"
+                className="glassmorphism glassmorphism-popover text-white text-[10px] font-mono px-2 py-1 rounded-md whitespace-nowrap pointer-events-auto cursor-pointer hover:brightness-110 transition-transform"
               >
                 {name}
               </button>

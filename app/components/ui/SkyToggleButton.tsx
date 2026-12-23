@@ -46,6 +46,8 @@ export default function SkyToggleButton() {
     <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1.5 pointer-events-none">
       <button
         type="button"
+        data-refract="1.1" data-refract-bezel="18" data-refract-dispersion="0.02" data-refract-magnify="0.02"
+        data-refract-blur="2.2"
         onClick={toggle}
         aria-pressed={skyMode}
         className="glassmorphism glassmorphism-popover pointer-events-auto rounded-full px-4 py-2 text-xs font-mono text-white hover:brightness-110 active:scale-95 transition"

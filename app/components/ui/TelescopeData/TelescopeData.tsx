@@ -85,7 +85,7 @@ export default function TelescopeData({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -20, scale: 0.95 }}
                 transition={{ duration: 0.2 }}
-                className="pointer-events-auto p-6 glassmorphism glassmorphism-panel rounded-2xl flex flex-col gap-4 text-white shadow-2xl w-[calc(100dvw-32px)] lg:w-full mx-auto"
+                className="pointer-events-auto p-6 glassmorphism rounded-2xl flex flex-col gap-4 text-white shadow-2xl w-[calc(100dvw-32px)] lg:w-full mx-auto"
               >
                 <DataCardHeader
                   astroData={astroData}

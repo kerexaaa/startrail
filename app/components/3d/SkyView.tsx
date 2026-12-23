@@ -39,6 +39,10 @@ const DEG_PER_PX = 0.12;
 const MS_TO_JD_OFFSET = 2440587.5;
 const FALLBACK_LAT = 59.437;
 const FALLBACK_LON = 24.754;
+// star magnitude shown at the widest and the tightest field of view
+const ORBIT_MAG_LIMIT = 4.6;
+const SKY_WIDE_MAG_LIMIT = 5.2;
+const SKY_TIGHT_MAG_LIMIT = 6.0;
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -47,6 +51,7 @@ export default function SkyView() {
   const skyMode = useUIStore((s) => s.skyMode);
   const observer = useUIStore((s) => s.observer);
   const setSkyEngaged = useUIStore((s) => s.setSkyEngaged);
+  const lastMagLimit = useRef(-1);
   const { gl } = useThree();
 
   const phase = useRef<Phase>("off");
@@ -177,6 +182,10 @@ export default function SkyView() {
     const ph = phase.current;
     if (ph === "off") {
       setSkyHorizonInactive();
+      if (lastMagLimit.current !== ORBIT_MAG_LIMIT) {
+        lastMagLimit.current = ORBIT_MAG_LIMIT;
+        useUIStore.getState().setStarMagLimit(ORBIT_MAG_LIMIT);
+      }
       return;
     }
 
@@ -252,6 +261,17 @@ export default function SkyView() {
     }
     if (groundMat) groundMat.opacity = groundAlpha;
     if (horizonMatRef.current) horizonMatRef.current.opacity = groundAlpha * 0.85;
+
+    // stars split by magnitude: wider field = only bright stars, zoom = deeper
+    const fovNow = cam.fov;
+    const tFov = clamp((fovNow - MIN_FOV) / (MAX_FOV - MIN_FOV), 0, 1);
+    const magLimit =
+      SKY_TIGHT_MAG_LIMIT - tFov * (SKY_TIGHT_MAG_LIMIT - SKY_WIDE_MAG_LIMIT);
+    const rounded = Math.round(magLimit * 20) / 20;
+    if (rounded !== lastMagLimit.current) {
+      lastMagLimit.current = rounded;
+      useUIStore.getState().setStarMagLimit(rounded);
+    }
   });
 
   return (

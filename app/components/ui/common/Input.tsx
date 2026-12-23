@@ -9,7 +9,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       <input
         ref={ref}
         className={twMerge(
-          "w-full bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 placeholder:text-white/30 transition-colors",
+          "w-full bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/40 placeholder:text-white/30 transition-colors",
           className,
         )}
         {...props}

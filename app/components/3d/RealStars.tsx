@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import starData from "@/app/data/starMap.json";
 import { raDecToScene } from "@/app/utils/skyMath";
@@ -43,30 +43,46 @@ function bvToColor(bv: number): [number, number, number] {
 
 const vertexShader = `
   attribute float aSize;
+  attribute float aMag;
   attribute vec3 aColor;
   uniform float uPixelRatio;
+  uniform float uMagLimit;
   varying vec3 vColor;
+  varying float vFade;
   void main() {
+    // stars are split by apparent magnitude: only those brighter than the
+    // current limit are drawn, with a soft one-magnitude fade at the cutoff
+    float fade = clamp((uMagLimit - aMag) / 0.6, 0.0, 1.0);
+    vFade = fade;
     vColor = aColor;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    if (fade <= 0.001) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      gl_PointSize = 0.0;
+      return;
+    }
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = aSize * uPixelRatio;
+    gl_PointSize = aSize * uPixelRatio * (0.7 + 0.3 * fade);
   }
 `;
 
 const fragmentShader = `
   varying vec3 vColor;
+  varying float vFade;
   void main() {
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
     float core = smoothstep(0.5, 0.06, d);
     float halo = smoothstep(0.5, 0.0, d) * 0.35;
-    gl_FragColor = vec4(vColor * (0.72 + core * 0.85), clamp(core + halo, 0.0, 1.0));
+    gl_FragColor = vec4(vColor * (0.72 + core * 0.85), clamp(core + halo, 0.0, 1.0) * vFade);
   }
 `;
 
 export default function RealStars() {
   const showConstellations = useUIStore((s) => s.showConstellations);
+  const skyEngaged = useUIStore((s) => s.skyEngaged);
+  const starMagLimit = useUIStore((s) => s.starMagLimit);
+  const starMatRef = useRef<THREE.ShaderMaterial | null>(null);
 
   const starPoints = useMemo(() => {
     const stars = starData.stars as unknown as StarTuple[];
@@ -74,8 +90,10 @@ export default function RealStars() {
     const positions = new Float32Array(n * 3);
     const colors = new Float32Array(n * 3);
     const sizes = new Float32Array(n);
+    const mags = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const [ra, dec, mag, bv] = stars[i];
+      mags[i] = mag;
       const [x, y, z] = raDecToScene(ra, dec);
       positions[i * 3] = x * STAR_RADIUS;
       positions[i * 3 + 1] = y * STAR_RADIUS;
@@ -84,18 +102,22 @@ export default function RealStars() {
       colors[i * 3] = c[0];
       colors[i * 3 + 1] = c[1];
       colors[i * 3 + 2] = c[2];
-      sizes[i] = Math.max(1.15, 1.2 + (6.0 - mag) * 0.78);
+      sizes[i] = Math.max(1.3, 1.5 + (5.5 - mag) * 0.85);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     geo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
     geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+    geo.setAttribute("aMag", new THREE.BufferAttribute(mags, 1));
     const dpr =
       typeof window !== "undefined"
         ? Math.min(window.devicePixelRatio || 1, 2)
         : 1;
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uPixelRatio: { value: dpr } },
+      uniforms: {
+        uPixelRatio: { value: dpr },
+        uMagLimit: { value: useUIStore.getState().starMagLimit },
+      },
       vertexShader,
       fragmentShader,
       transparent: true,
@@ -108,11 +130,19 @@ export default function RealStars() {
   }, []);
 
   useEffect(() => {
+    starMatRef.current = starPoints.material as THREE.ShaderMaterial;
     return () => {
+      starMatRef.current = null;
       starPoints.geometry.dispose();
       (starPoints.material as THREE.Material).dispose();
     };
   }, [starPoints]);
+
+  useEffect(() => {
+    if (starMatRef.current) {
+      starMatRef.current.uniforms.uMagLimit.value = starMagLimit;
+    }
+  }, [starMagLimit]);
 
   const constellationGeo = useMemo(() => {
     const lines = starData.lines as number[][];
@@ -152,7 +182,7 @@ export default function RealStars() {
           <lineBasicMaterial
             color="#8ea6d8"
             transparent
-            opacity={0.16}
+            opacity={skyEngaged ? 0.18 : 0.08}
             depthWrite={false}
           />
         </lineSegments>

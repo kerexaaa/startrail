@@ -31,6 +31,10 @@ interface UIStore {
   showConstellations: boolean;
   setShowConstellations: (val: boolean) => void;
 
+  // faintest star drawn (apparent magnitude); SkyView raises it on zoom
+  starMagLimit: number;
+  setStarMagLimit: (val: number) => void;
+
   skyMode: boolean;
   setSkyMode: (val: boolean) => void;
   skyEngaged: boolean;
@@ -85,6 +89,9 @@ export const useUIStore = create<UIStore>((set) => ({
 
   showConstellations: true,
   setShowConstellations: (val) => set({ showConstellations: val }),
+
+  starMagLimit: 4.6,
+  setStarMagLimit: (val) => set({ starMagLimit: val }),
 
   skyMode: false,
   setSkyMode: (val) => set({ skyMode: val }),

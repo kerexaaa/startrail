@@ -78,7 +78,7 @@ export default function FeedbackModal() {
               bounce: 0.3,
               duration: DEFAULT_TRANSITION_DURATION,
             }}
-            className="relative w-full max-w-md flex flex-col glassmorphism glassmorphism-panel rounded-2xl text-white shadow-2xl overflow-visible"
+            className="relative w-full max-w-md flex flex-col glassmorphism rounded-2xl text-white shadow-2xl overflow-visible"
             onWheelCapture={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
           >
@@ -107,7 +107,7 @@ export default function FeedbackModal() {
                     aria-haspopup="listbox"
                     aria-expanded={isDropdownOpen}
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="w-full bg-black/25 border border-white/10 rounded-lg p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 hover:border-white/30 transition-colors cursor-pointer flex justify-between items-center text-left text-inherit"
+                    className="w-full bg-black/25 border border-white/10 rounded-lg p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/40 hover:border-white/30 transition-colors cursor-pointer flex justify-between items-center text-left text-inherit"
                   >
                     <span>{type}</span>
                     <Icon
