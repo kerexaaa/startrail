@@ -1,6 +1,13 @@
 import { AU_IN_KM, DAY_IN_SECONDS } from "@/app/constants";
 import { AstroDataType } from "@/app/hooks/useAstroCalcs";
 
+const formatDuration = (seconds: number) => {
+  const total = Math.round(seconds);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}m ${String(s).padStart(2, "0")}s`;
+};
+
 export default function InterplanetaryMode({
   astroData,
   fromValue,
@@ -17,8 +24,7 @@ export default function InterplanetaryMode({
             Light Travel Time
           </div>
           <div className="text-base lg:text-lg font-mono text-blue-300">
-            {Math.floor(astroData.lightTime / 60)}m{" "}
-            {(astroData.lightTime % 60).toFixed(0)}s
+            {formatDuration(astroData.lightTime)}
           </div>
         </div>
         <div>
@@ -26,8 +32,7 @@ export default function InterplanetaryMode({
             Signal Ping
           </div>
           <div className="text-base lg:text-lg font-mono text-blue-300">
-            {Math.floor(astroData.pingTime / 60)}m{" "}
-            {(astroData.pingTime % 60).toFixed(0)}s
+            {formatDuration(astroData.pingTime)}
           </div>
         </div>
       </div>

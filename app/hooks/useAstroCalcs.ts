@@ -8,6 +8,7 @@ import {
   SPEED_OF_LIGHT_KM_S,
 } from "../constants/index";
 import { getEnglishPlanetName } from "../utils/bodies";
+import { getSimDate } from "../utils/simClock";
 
 export type AstroDataType =
   | {
@@ -202,7 +203,7 @@ export function useAstroCalculations({
         return;
       }
 
-      const date = new Date();
+      const date = getSimDate();
 
       if (isFromEarth && coords) {
         if (targetBody === "Earth") {

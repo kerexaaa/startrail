@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { usePlanetStore } from "../states/usePlanetStore";
 import { getBody } from "./useAstroCalcs";
 import { mapAuToUnits } from "@/app/utils/scale";
-import { simDateFromDays } from "@/app/utils/simClock";
+import { getSimDays, simDateFromDays } from "@/app/utils/simClock";
 import * as Astronomy from "astronomy-engine";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
@@ -46,16 +46,13 @@ export default function useCelestialPhysics({
   eccentricity,
   orbitGroupRef,
 }: UseCelestialPhysicsProps) {
-  // simTime is simulated days elapsed since the sim start
-  const simTime = useRef(0);
+  // Positions read the shared clock (<SimClock /> advances it once per frame).
   const posAccum = useRef(0);
   const firstPos = useRef(true);
 
-  const timeMultiplier = usePlanetStore((s) => s.timeMultiplier);
   const timeResetTrigger = usePlanetStore((s) => s.timeResetTrigger);
 
   useEffect(() => {
-    simTime.current = 0;
     posAccum.current = 0;
     firstPos.current = true;
   }, [timeResetTrigger]);
@@ -68,7 +65,7 @@ export default function useCelestialPhysics({
   const initialAngle = useMemo(() => {
     const b = getBody(name);
     if (!b) return 0;
-    const vector = Astronomy.HelioVector(b, new Date());
+    const vector = Astronomy.HelioVector(b, simDateFromDays(0));
     return Math.atan2(vector.x, vector.z);
   }, [name]);
 
@@ -77,7 +74,7 @@ export default function useCelestialPhysics({
   const focalOffset = a * eccentricity;
 
   useFrame((_, delta) => {
-    simTime.current += delta * timeMultiplier;
+    const simDays = getSimDays();
 
     if (isRealPlanet && body) {
       // Real heliocentric position from astronomy-engine, throttled to ~20 Hz.
@@ -86,7 +83,7 @@ export default function useCelestialPhysics({
         firstPos.current = false;
         posAccum.current = 0;
 
-        const date = simDateFromDays(simTime.current);
+        const date = simDateFromDays(simDays);
         const eqj = Astronomy.HelioVector(body, date);
         const ecl = Astronomy.Ecliptic(eqj).vec; // AU, ecliptic J2000
         const r = Math.hypot(ecl.x, ecl.y, ecl.z) || 1;
@@ -105,7 +102,7 @@ export default function useCelestialPhysics({
 
       if (bodyMeshRef.current) {
         bodyMeshRef.current.rotation.y =
-          simTime.current * Math.PI * 2 * rotationSpeed;
+          simDays * Math.PI * 2 * rotationSpeed;
       }
       return;
     }
@@ -113,7 +110,7 @@ export default function useCelestialPhysics({
     // Moons and generic bodies: simplified Keplerian motion
     const M =
       (startAngle === 0 ? initialAngle : startAngle) +
-      simTime.current * travelSpeed;
+      simDays * travelSpeed;
 
     if (eccentricity > 0.001) {
       const E = solveKepler(M, eccentricity);
@@ -133,7 +130,7 @@ export default function useCelestialPhysics({
     }
 
     if (bodyMeshRef.current) {
-      bodyMeshRef.current.rotation.y = simTime.current * rotationSpeed;
+      bodyMeshRef.current.rotation.y = simDays * rotationSpeed;
     }
   });
 }

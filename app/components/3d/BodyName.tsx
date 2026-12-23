@@ -65,6 +65,16 @@ export default function BodyName({
       ? "opacity-30 scale-95"
       : "opacity-100";
 
+  // Inner planets crowd around the Sun at default zoom: nudge their chips in
+  // screen space (below / higher / sideways) so each label stays readable.
+  const labelOffset =
+    {
+      Mercury: "translate-y-4",
+      Venus: "-translate-y-10",
+      Earth: "-translate-y-8 translate-x-6",
+      Mars: "-translate-y-3 -translate-x-6",
+    }[name] ?? "-translate-y-5";
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const stopEvent = (e: any) => e.stopPropagation();
 
@@ -142,7 +152,7 @@ export default function BodyName({
           style={{ pointerEvents: "none" }}
         >
           <div
-            className={`transition duration-300 pointer-events-none select-none -translate-y-5 ${opacityStyle}`}
+            className={`transition duration-300 pointer-events-none select-none ${labelOffset} ${opacityStyle}`}
           >
             <div className="flex flex-col items-center">
               <button type="button"

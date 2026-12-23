@@ -2,6 +2,7 @@ import Sun from "./Sun";
 import PlanetSystem from "./PlanetSystem";
 import AsteroidBelt from "./AsteroidBelt";
 import CameraRig from "./CameraRig";
+import SimClock from "./SimClock";
 import { Stars } from "@react-three/drei";
 import useFetchMoons from "@/app/hooks/useFetchMoons";
 
@@ -35,6 +36,7 @@ export default function Scene() {
         speed={1}
       />
 
+      <SimClock />
       <CameraRig />
 
       <Sun />
