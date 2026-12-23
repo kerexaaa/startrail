@@ -22,6 +22,12 @@ export default function InfoModal() {
   const showLabels = useUIStore((s) => s.showLabels);
   const showConstellations = useUIStore((s) => s.showConstellations);
   const setShowConstellations = useUIStore((s) => s.setShowConstellations);
+  const showMinorBodies = useUIStore((s) => s.showMinorBodies);
+  const setShowMinorBodies = useUIStore((s) => s.setShowMinorBodies);
+  const showStarNames = useUIStore((s) => s.showStarNames);
+  const setShowStarNames = useUIStore((s) => s.setShowStarNames);
+  const showShadows = useUIStore((s) => s.showShadows);
+  const setShowShadows = useUIStore((s) => s.setShowShadows);
   const hapticEnabled = useUIStore((s) => s.hapticEnabled);
   const setHapticEnabled = useUIStore((s) => s.setHapticEnabled);
 
@@ -153,6 +159,21 @@ export default function InfoModal() {
                 label="Show Constellations"
                 checked={showConstellations}
                 onChange={() => setShowConstellations(!showConstellations)}
+              />
+              <Switch
+                label="Show Asteroids & Comets"
+                checked={showMinorBodies}
+                onChange={() => setShowMinorBodies(!showMinorBodies)}
+              />
+              <Switch
+                label="Show Star Names"
+                checked={showStarNames}
+                onChange={() => setShowStarNames(!showStarNames)}
+              />
+              <Switch
+                label="Shadows"
+                checked={showShadows}
+                onChange={() => setShowShadows(!showShadows)}
               />
               {isTouchDevice && (
                 <Switch

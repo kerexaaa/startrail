@@ -19,8 +19,9 @@ const constellations = starData.constellations as unknown as ConstName[];
 export default function SkyLabelsOverlay() {
   const skyEngaged = useUIStore((s) => s.skyEngaged);
   const isFreeCam = useUIStore((s) => s.isFreeCam);
+  const showStarNames = useUIStore((s) => s.showStarNames);
 
-  if (!skyEngaged || isFreeCam) return null;
+  if (!skyEngaged || isFreeCam || !showStarNames) return null;
 
   return (
     <div

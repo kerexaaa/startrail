@@ -38,7 +38,7 @@ export default function SkyCompass() {
   return (
     <div
       aria-label="Compass"
-      className="glassmorphism fixed left-1/2 -translate-x-1/2 bottom-24 lg:bottom-28 z-30 w-72 sm:w-80 h-9 rounded-full overflow-hidden pointer-events-none select-none"
+      className="glassmorphism fixed left-1/2 -translate-x-1/2 bottom-32 lg:bottom-28 z-30 w-56 sm:w-80 h-9 rounded-full overflow-hidden pointer-events-none select-none"
       style={{
         WebkitMaskImage:
           "linear-gradient(to right, transparent, black 14%, black 86%, transparent)",
@@ -49,7 +49,10 @@ export default function SkyCompass() {
       {TICKS.map((deg) => {
         const rel = shortestRel(deg, az);
         if (Math.abs(rel) > HALF_SPAN) return null;
-        const major = deg % 45 === 0;
+        // cardinal angles carry a text label; skip their tick so it does not
+        // strike through the label at the centre of the ribbon
+        if (deg % 45 === 0) return null;
+        const major = false;
         return (
           <div
             key={`t-${deg}`}

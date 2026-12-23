@@ -34,7 +34,8 @@ Startrail is a simulation, not a looping animation. Planetary positions are comp
 - Time machine: scrub simulation speed from real time and reverse up to 5 years per second.
 - Materials: Earth with cloud layer, night lights, normal and roughness maps; atmosphere halos; bump maps on rocky bodies; a soft corona around the Sun; Venus cloud tops instead of the radar surface.
 - Mobile-minded rendering: LOD spheres (16 segments far away, 64 in focus), a throttled cube shadow map that is skipped entirely in the sky view, device pixel ratio capped at 1.5, and no per-frame allocations in the hot paths.
-- Glassmorphism HUD: a 2D liquid-glass interface layered over the canvas, with a single-column action toolbar, keyboard and touch controls.
+- Graphics toggles in the info panel: orbital paths, planet labels, satellites, constellations, star names, asteroids and comets, and shadows (turning shadows off also stops the shadow map updates).
+- Glassmorphism HUD: a 2D liquid-glass interface layered over the canvas, with a single-column action toolbar, keyboard and touch controls, and a compact mobile layout for the sky view.
 
 ## Notes on the hard parts
 

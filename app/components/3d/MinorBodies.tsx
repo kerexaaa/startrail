@@ -190,9 +190,11 @@ function MinorBodyView({
 
 export default function MinorBodies() {
   const skyEngaged = useUIStore((s) => s.skyEngaged);
+  const showMinorBodies = useUIStore((s) => s.showMinorBodies);
   const focusedPlanet = usePlanetStore((s) => s.focusedPlanet);
   const searchTarget = usePlanetStore((s) => s.searchTarget);
   const targetZoom = usePlanetStore((s) => s.targetZoom);
+  if (!showMinorBodies) return null;
   return (
     <>
       {MINOR_BODIES.map((b) => {

@@ -22,7 +22,7 @@ const SHADOW_UPDATE_INTERVAL = 0.2; // seconds; positions move slowly, shadows d
 function ShadowThrottle() {
   const acc = useRef(SHADOW_UPDATE_INTERVAL);
   const first = useRef(true);
-  const inSky = useRef(false);
+  const pausedRef = useRef(false);
   useFrame((state, delta) => {
     const gl = state.gl;
     if (first.current) {
@@ -32,15 +32,15 @@ function ShadowThrottle() {
       acc.current = 0;
       return;
     }
-    // In the sky view the camera looks away from the heliocentric scene and
-    // the cube shadow map is invisible; skip its 6-face re-render entirely.
-    const sky = useUIStore.getState().skyEngaged;
-    if (sky) {
-      inSky.current = true;
+    // Pause the cube shadow map in the sky view (invisible there) and when
+    // the user turns shadows off in the settings.
+    const ui = useUIStore.getState();
+    if (ui.skyEngaged || !ui.showShadows) {
+      pausedRef.current = true;
       return;
     }
-    if (inSky.current) {
-      inSky.current = false;
+    if (pausedRef.current) {
+      pausedRef.current = false;
       acc.current = 0;
       gl.shadowMap.needsUpdate = true;
       return;
@@ -57,6 +57,7 @@ function ShadowThrottle() {
 
 export default function Scene() {
   useFetchMoons();
+  const showShadows = useUIStore((s) => s.showShadows);
 
   return (
     <>
@@ -66,7 +67,7 @@ export default function Scene() {
         args={["#fff", 2.5, 0]}
         decay={0}
         position={[0, 0, 0]}
-        castShadow
+        castShadow={showShadows}
         shadow-mapSize={SHADOW_MAP_SIZE}
         shadow-bias={-0.0005}
         shadow-normalBias={0.05}

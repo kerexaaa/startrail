@@ -1,11 +1,13 @@
 "use client";
 
 import { useUIStore } from "@/app/states/useUIStore";
+import { useIsTouchDevice } from "@/app/hooks/useIsTouchDevice";
 
 // Default observer if geolocation is denied or unavailable (Tallinn).
 const FALLBACK = { lat: 59.437, lon: 24.754, source: "fallback" as const };
 
 export default function SkyToggleButton() {
+  const isTouch = useIsTouchDevice();
   const skyMode = useUIStore((s) => s.skyMode);
   const setSkyMode = useUIStore((s) => s.setSkyMode);
   const observer = useUIStore((s) => s.observer);
@@ -56,7 +58,7 @@ export default function SkyToggleButton() {
       </button>
       {skyMode && (
         <div className="glassmorphism glassmorphism-popover rounded-full px-3 py-1 text-[10px] font-mono text-white/70 whitespace-nowrap pointer-events-none">
-          {latStr} {lonStr} / drag to look / scroll to zoom
+          {latStr} {lonStr} / drag to look / {isTouch ? "pinch to zoom" : "scroll to zoom"}
         </div>
       )}
     </div>

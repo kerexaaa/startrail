@@ -371,7 +371,7 @@ export default function SkyHud() {
       data-refract-dispersion="0.02"
       data-refract-magnify="0.02"
       data-refract-blur="2.2"
-      className="glassmorphism fixed left-4 bottom-28 lg:left-8 lg:bottom-8 z-30 w-72 sm:w-80 rounded-2xl p-4 text-white text-xs flex flex-col gap-2 pointer-events-auto select-none"
+      className="glassmorphism fixed left-3 bottom-44 lg:left-8 lg:bottom-8 z-30 w-72 sm:w-80 rounded-2xl p-3 sm:p-4 text-white text-xs flex flex-col gap-2 pointer-events-auto select-none"
     >
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-medium text-sm">Sky now</span>
@@ -391,7 +391,7 @@ export default function SkyHud() {
           Nothing bright is above the horizon right now.
         </div>
       ) : (
-        <ul className="flex flex-col gap-1 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+        <ul className="flex flex-col gap-1 max-h-48 sm:max-h-56 overflow-y-auto custom-scrollbar pr-1">
           {items.map((it) => {
             const isTracked = track === it.name;
             const meta =
@@ -443,7 +443,7 @@ export default function SkyHud() {
         </ul>
       )}
       <div className="text-[10px] text-white/40">
-        Click to aim, click again to track as time runs
+        Pick a body to aim, pick again to track as time runs
       </div>
       {events.length > 0 && (
         <>
