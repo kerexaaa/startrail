@@ -12,6 +12,7 @@ import { useUIStore } from "@/app/states/useUIStore";
 import useCelestialPhysics from "@/app/hooks/useCelestialPhysics";
 import useCelestialInteraction from "@/app/hooks/useCelestialInteraction";
 import { getBody } from "@/app/hooks/useAstroCalcs";
+import { AtmosphereHalo, EarthClouds, EarthNight } from "./BodyLayers";
 
 interface CelestialBodyProps {
   name: string;
@@ -67,7 +68,9 @@ export default function CelestialBody({
     : Math.max(radius * 1.2, MIN_CLICK_RADIUS);
   // LOD: tiny far-away bodies keep 16 segments, the focused body smooths to 64
   const segments = isFocused ? 64 : isGeneric ? 12 : 16;
-  const { bodyUrl, ringUrl, ringScales } = getBodyTextureUrls(name);
+  const { bodyUrl, ringUrl, ringScales, layers } = getBodyTextureUrls(name);
+  const rockyBump =
+    isGeneric || ["Mercury", "Mars", "Moon", "Pluto", "Ceres"].includes(name);
   const bodyColor = useMemo(
     () => (isGeneric ? getMoonTint(name) : "#ffffff"),
     [isGeneric, name],
@@ -105,7 +108,16 @@ export default function CelestialBody({
               color={bodyColor}
               transparent={isGeneric}
               opacity={1}
+              roughness={0.85}
+              metalness={0}
+              bumpMap={rockyBump ? texture : undefined}
+              bumpScale={rockyBump ? 0.02 : 0}
             />
+
+            {layers?.clouds && (
+              <EarthClouds radius={radius} segments={segments} />
+            )}
+            {layers?.night && <EarthNight radius={radius} segments={segments} />}
 
             {ringUrl && ringScales && (
               <Rings
@@ -115,6 +127,14 @@ export default function CelestialBody({
               />
             )}
           </mesh>
+          {layers?.halo && (
+            <AtmosphereHalo
+              radius={radius}
+              color={layers.halo.color}
+              scale={layers.halo.scale}
+              opacity={layers.halo.opacity}
+            />
+          )}
           <InteractionZone
             name={name}
             radius={radius}

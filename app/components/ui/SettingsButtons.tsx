@@ -29,23 +29,30 @@ function SettingsButtons({ children, ...props }: DivProps) {
   const setIsVisible = useUIStore((s) => s.setIsVisible);
   const setIsInfoOpen = useUIStore((s) => s.setIsInfoOpen);
   const setIsFeedbackOpen = useUIStore((s) => s.setIsFeedbackOpen);
-  const isMobileTimeControllerOpen = useUIStore((s) => s.isMobileTimeControllerOpen);
-  const setMobileTimeControllerOpen = useUIStore((s) => s.setMobileTimeControllerOpen);
+  const isMobileTimeControllerOpen = useUIStore(
+    (s) => s.isMobileTimeControllerOpen,
+  );
+  const setMobileTimeControllerOpen = useUIStore(
+    (s) => s.setMobileTimeControllerOpen,
+  );
   const setTargetZoom = usePlanetStore((s) => s.setTargetZoom);
-  const { handleToggleFreecam, handleToggleFullscreen, isFullscreen } = useSettingsActions();
+  const { handleToggleFreecam, handleToggleFullscreen, isFullscreen } =
+    useSettingsActions();
+
+  const collapsed = isVisible
+    ? "opacity-100 translate-x-0 pointer-events-auto"
+    : "opacity-0 translate-x-4 pointer-events-none";
 
   return (
     <div {...props}>
       {children}
 
-      <div
-        className={`flex flex-col gap-0 lg:gap-3 transition duration-300 ${
-          isVisible
-            ? "opacity-100 translate-y-0 pointer-events-auto"
-            : "opacity-0 translate-y-4 pointer-events-none"
-        }`}
-      >
-        <div className="flex flex-col lg:flex-row gap-3 justify-end">
+      {/* Desktop: one tidy column on the right edge, options button pinned at
+          the bottom so nothing leaves an empty grid cell. */}
+      <div className="hidden lg:flex flex-col items-end gap-2">
+        <div
+          className={`flex flex-col items-end gap-2 transition duration-300 ${collapsed}`}
+        >
           <Button
             onClick={() =>
               setTargetZoom((prev) =>
@@ -62,16 +69,11 @@ function SettingsButtons({ children, ...props }: DivProps) {
             }
             icon={<Icon src={minusIcon} alt="Zoom Out" />}
           />
-        </div>
-
-        <div className="flex gap-3 justify-end">
           <Button
-            className="hidden lg:block"
             onClick={() => handleToggleFreecam(false)}
             icon={<Icon src={freecamIcon} alt="Free Camera" />}
           />
           <Button
-            className="hidden lg:block"
             onClick={() => handleToggleFullscreen(false)}
             icon={
               <Icon
@@ -80,38 +82,57 @@ function SettingsButtons({ children, ...props }: DivProps) {
               />
             }
           />
-        </div>
-      </div>
-
-      <div className="flex gap-3 justify-end items-end">
-        <div
-          className={`flex flex-col gap-0 lg:gap-3 transition duration-300 ${
-            isVisible
-              ? "opacity-100 translate-x-0 pointer-events-auto"
-              : "opacity-0 translate-x-4 pointer-events-none"
-          }`}
-        >
           <Button
-            className="hidden lg:block"
             onClick={() => setIsFeedbackOpen(true)}
             icon={<Icon src={feedbackIcon} alt="Feedback" />}
           />
           <Button
-            className="hidden lg:block"
             onClick={() => setIsInfoOpen(true)}
             icon={<Icon src={infoIcon} alt="Info" />}
           />
+        </div>
+        <Button
+          onClick={() => setIsVisible((prev) => !prev)}
+          icon={
+            <Icon
+              src={optionsIcon}
+              alt="Options"
+              className={`transition duration-300 ${isVisible ? "rotate-0" : "rotate-180"}`}
+            />
+          }
+        />
+      </div>
+
+      {/* Mobile: same single-column idea with the time toggle instead of the
+          desktop-only camera/fullscreen/feedback/info buttons. */}
+      <div className="lg:hidden flex flex-col items-end gap-1">
+        <div
+          className={`flex flex-col items-end gap-1 transition duration-300 ${collapsed}`}
+        >
           <Button
-            className="lg:hidden"
+            onClick={() =>
+              setTargetZoom((prev) =>
+                Math.max(prev - prev * ZOOM_BUTTON_MULTIPLIER, MIN_ZOOM),
+              )
+            }
+            icon={<Icon src={plusIcon} alt="Zoom In" />}
+          />
+          <Button
+            onClick={() =>
+              setTargetZoom((prev) =>
+                Math.min(prev + prev * ZOOM_BUTTON_MULTIPLIER, MAX_ZOOM),
+              )
+            }
+            icon={<Icon src={minusIcon} alt="Zoom Out" />}
+          />
+          <Button
             onClick={() =>
               setMobileTimeControllerOpen(!isMobileTimeControllerOpen)
             }
             icon={<Icon src={timeIcon} alt="Time Settings" />}
           />
         </div>
-
         <Button
-          className="hidden lg:block"
           onClick={() => setIsVisible((prev) => !prev)}
           icon={
             <Icon

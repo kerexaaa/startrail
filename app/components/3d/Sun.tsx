@@ -1,6 +1,6 @@
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import BodyName from "./BodyName";
 import { getBodyTextureUrls } from "@/app/utils/textures";
@@ -8,11 +8,13 @@ import { SUN_VISUAL_RADIUS, SUN_ROTATION_SPEED } from "../../constants/index";
 import { useUIStore } from "@/app/states/useUIStore";
 import InteractionZone from "./InteractionZone";
 import useCelestialInteraction from "@/app/hooks/useCelestialInteraction";
+import { getGlowTexture } from "@/app/utils/glowTexture";
 
 export default function Sun() {
   const sunRef = useRef<THREE.Group>(null);
   const { bodyUrl } = getBodyTextureUrls("Sun");
   const texture = useTexture(bodyUrl);
+  const glowTex = useMemo(() => getGlowTexture(), []);
   const showLabels = useUIStore((s) => s.showLabels);
   const skyEngaged = useUIStore((s) => s.skyEngaged);
 
@@ -36,6 +38,16 @@ export default function Sun() {
 
   return (
     <group ref={sunRef}>
+      <sprite scale={[SUN_VISUAL_RADIUS * 4.4, SUN_VISUAL_RADIUS * 4.4, 1]}>
+        <spriteMaterial
+          map={glowTex}
+          color="#ffb45c"
+          transparent
+          opacity={0.6}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </sprite>
       <InteractionZone
         name="Sun"
         onHover={setHovered}

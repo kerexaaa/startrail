@@ -8,6 +8,25 @@ interface BodyTexturesConfig {
   ringScales?: [number, number];
 }
 
+interface BodyLayersConfig {
+  clouds?: boolean;
+  night?: boolean;
+  halo?: { color: string; scale: number; opacity: number };
+}
+
+const BODY_LAYERS: Record<string, BodyLayersConfig> = {
+  earth: {
+    clouds: true,
+    night: true,
+    halo: { color: "#5fa8ff", scale: 2.7, opacity: 0.72 },
+  },
+  venus: { halo: { color: "#ffcf8a", scale: 2.1, opacity: 0.3 } },
+  mars: { halo: { color: "#ff9a6b", scale: 1.9, opacity: 0.14 } },
+  jupiter: { halo: { color: "#ffd9a8", scale: 1.9, opacity: 0.16 } },
+  saturn: { halo: { color: "#ffe2b0", scale: 1.9, opacity: 0.14 } },
+  titan: { halo: { color: "#ffb066", scale: 2.3, opacity: 0.35 } },
+};
+
 const BODY_MANIFEST: Record<string, BodyTexturesConfig> = {
   sun: { hasTexture: true, hasRings: false },
   mercury: { hasTexture: true, hasRings: false },
@@ -37,6 +56,7 @@ export function getBodyTextureUrls(name: string) {
       bodyUrl: `${CDN_URL}/generic_moon.jpg`,
       ringUrl: null,
       ringScales: undefined,
+      layers: undefined,
     };
   }
 
@@ -46,6 +66,7 @@ export function getBodyTextureUrls(name: string) {
       : `${CDN_URL}/generic_moon.jpg`,
     ringUrl: config.hasRings ? `${CDN_URL}/${safeName}_rings.png` : null,
     ringScales: config.ringScales,
+    layers: BODY_LAYERS[safeName],
   };
 }
 
