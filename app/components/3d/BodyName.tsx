@@ -95,7 +95,7 @@ export default function BodyName({
             style={{ pointerEvents: "none" }}
           >
             <div className="select-none flex flex-col items-center -translate-y-8 pointer-events-none">
-              <div className="text-white text-[11px]  font-bold bg-blue-600/90 border border-blue-400 px-3 py-1.5 rounded-md shadow-[0_0_15px_rgba(59,130,246,0.6)] backdrop-blur-md whitespace-nowrap flex items-center gap-1.5 pointer-events-auto">
+              <div className="glassmorphism glassmorphism-popover glassmorphism-accent text-white text-[11px] font-bold px-3 py-1.5 rounded-md whitespace-nowrap flex items-center gap-1.5 pointer-events-auto">
                 {name}
               </div>
             </div>
@@ -125,10 +125,8 @@ export default function BodyName({
                 stopEvent(e);
                 if (onLabelClick) onLabelClick();
               }}
-              className={`text-[8px] font-semibold font-mono  drop-shadow-md px-1.5 py-0.5 rounded pointer-events-auto cursor-pointer transition hover:scale-110 ${
-                isMajorMoon
-                  ? "bg-cyan-950/40 text-cyan-200 border border-cyan-500/30"
-                  : "bg-black/30 text-neutral-400 border border-neutral-700/20"
+              className={`glassmorphism glassmorphism-popover text-[8px] font-semibold font-mono px-1.5 py-0.5 rounded-md pointer-events-auto cursor-pointer transition hover:scale-110 ${
+                isMajorMoon ? "text-cyan-200" : "text-neutral-300"
               }`}
             >
               {name}
@@ -160,7 +158,7 @@ export default function BodyName({
                   stopEvent(e);
                   if (onLabelClick) onLabelClick();
                 }}
-                className="text-white text-[10px]  font-mono bg-black/40 px-2 py-1 rounded-sm backdrop-blur-md border border-white/10 whitespace-nowrap pointer-events-auto cursor-pointer hover:scale-110 transition-transform"
+                className="glassmorphism glassmorphism-popover text-white text-[10px] font-mono px-2 py-1 rounded-md whitespace-nowrap pointer-events-auto cursor-pointer hover:scale-110 transition-transform"
               >
                 {name}
               </button>
