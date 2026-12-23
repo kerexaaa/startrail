@@ -11,6 +11,7 @@ import { getBodyTextureUrls, getMoonTint } from "@/app/utils/textures";
 import { useUIStore } from "@/app/states/useUIStore";
 import useCelestialPhysics from "@/app/hooks/useCelestialPhysics";
 import useCelestialInteraction from "@/app/hooks/useCelestialInteraction";
+import { getBody } from "@/app/hooks/useAstroCalcs";
 
 interface CelestialBodyProps {
   name: string;
@@ -45,6 +46,8 @@ export default function CelestialBody({
   const showOrbits = useUIStore((s) => s.showOrbits);
   const showLabels = useUIStore((s) => s.showLabels);
 
+  const isRealPlanet = !isGeneric && getBody(name) !== null;
+
   const { hovered, setHovered, isFocused, handleFocus } =
     useCelestialInteraction(name, radius, orbitGroupRef);
 
@@ -71,9 +74,14 @@ export default function CelestialBody({
   const texture = useTexture(bodyUrl);
 
   return (
-    <group rotation={[orbitTilt, 0, 0]}>
+    <group rotation={[isRealPlanet ? 0 : orbitTilt, 0, 0]}>
       {showOrbits && distance > 0 && !isGeneric && (
-        <OrbitPath distance={distance} eccentricity={eccentricity} />
+        <OrbitPath
+          distance={distance}
+          eccentricity={eccentricity}
+          name={name}
+          travelSpeed={travelSpeed}
+        />
       )}
 
       <group ref={orbitGroupRef}>

@@ -1,9 +1,15 @@
 import { useMemo } from "react";
 import * as THREE from "three";
+import * as Astronomy from "astronomy-engine";
+import { getBody } from "@/app/hooks/useAstroCalcs";
+import { SUN_RADIUS, DISTANCE_SCALE } from "@/app/constants";
+import { SIM_START_MS, MS_PER_DAY } from "@/app/utils/simClock";
 
 interface OrbitPathProps {
   distance: number;
   eccentricity?: number;
+  name?: string;
+  travelSpeed?: number;
 }
 
 const ORBIT_SEGMENTS = 256;
@@ -11,8 +17,29 @@ const ORBIT_SEGMENTS = 256;
 export default function OrbitPath({
   distance,
   eccentricity = 0,
+  name,
+  travelSpeed,
 }: OrbitPathProps) {
   const points = useMemo(() => {
+    const body = name ? getBody(name) : null;
+
+    // Real orbit: sample the heliocentric ephemeris over one orbital period,
+    // centred on the simulation start so the planet always sits on the line.
+    if (body && travelSpeed && travelSpeed > 0) {
+      const periodDays = (2 * Math.PI) / travelSpeed;
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= ORBIT_SEGMENTS; i++) {
+        const dayOffset = (i / ORBIT_SEGMENTS - 0.5) * periodDays;
+        const date = new Date(SIM_START_MS + dayOffset * MS_PER_DAY);
+        const ecl = Astronomy.Ecliptic(Astronomy.HelioVector(body, date)).vec;
+        const r = Math.hypot(ecl.x, ecl.y, ecl.z) || 1;
+        const k = (SUN_RADIUS + r * DISTANCE_SCALE) / r;
+        pts.push(new THREE.Vector3(ecl.x * k, ecl.z * k, -ecl.y * k));
+      }
+      return pts;
+    }
+
+    // Fallback ellipse
     const a = distance;
     const b = a * Math.sqrt(1 - eccentricity * eccentricity);
     const focalOffset = a * eccentricity;
@@ -25,7 +52,7 @@ export default function OrbitPath({
       pts.push(new THREE.Vector3(x, 0, z));
     }
     return pts;
-  }, [distance, eccentricity]);
+  }, [distance, eccentricity, name, travelSpeed]);
 
   const geometry = useMemo(() => {
     return new THREE.BufferGeometry().setFromPoints(points);

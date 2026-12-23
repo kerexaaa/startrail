@@ -1,0 +1,10 @@
+// Shared simulation clock.
+// The simulation starts at the moment the app is loaded and advances by
+// (elapsed real seconds * timeMultiplier) days. timeMultiplier is in
+// "days per real second" (default 1/24 = 1 hour per second), pause sets it to 0.
+// Orbit paths and 3D planet positions both read from this so they stay aligned.
+export const SIM_START_MS = Date.now();
+export const MS_PER_DAY = 86400000;
+
+export const simDateFromDays = (days: number) =>
+  new Date(SIM_START_MS + days * MS_PER_DAY);
