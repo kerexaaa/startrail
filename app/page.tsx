@@ -25,6 +25,7 @@ import { WebGLErrorBoundary } from "./components/ui/WebGLErrorBoundary";
 import OnboardingHint from "./components/ui/OnboardingHint";
 import SkyToggleButton from "./components/ui/SkyToggleButton";
 import SkyHud from "./components/ui/SkyHud";
+import SkyCompass from "./components/ui/SkyCompass";
 import SkyLabelsOverlay from "./components/ui/SkyLabelsOverlay";
 
 const TEMP_POS = new THREE.Vector3();
@@ -142,6 +143,7 @@ export default function Home() {
           <MenuButton />
           <SkyToggleButton />
           <SkyHud />
+          <SkyCompass />
           <SkyLabelsOverlay />
           <BodyInfo />
           <InfoModal />
