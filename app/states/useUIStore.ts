@@ -44,6 +44,13 @@ interface UIStore {
     val: { lat: number; lon: number; source?: "gps" | "fallback" } | null,
   ) => void;
 
+  // sky view facing direction (azimuth from north, altitude in degrees)
+  skyViewAz: number;
+  skyViewAlt: number;
+  setSkyViewAngles: (az: number, alt: number) => void;
+  skyAim: { az: number; alt: number; key: number } | null;
+  setSkyAim: (az: number, alt: number) => void;
+
   hapticEnabled: boolean;
   setHapticEnabled: (val: boolean) => void;
 
@@ -99,6 +106,12 @@ export const useUIStore = create<UIStore>((set) => ({
   setSkyEngaged: (val) => set({ skyEngaged: val }),
   observer: null,
   setObserver: (val) => set({ observer: val }),
+
+  skyViewAz: 180,
+  skyViewAlt: 22,
+  setSkyViewAngles: (az, alt) => set({ skyViewAz: az, skyViewAlt: alt }),
+  skyAim: null,
+  setSkyAim: (az, alt) => set({ skyAim: { az, alt, key: Date.now() } }),
 
   hapticEnabled: true,
   setHapticEnabled: (val) => set({ hapticEnabled: val }),

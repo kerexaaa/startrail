@@ -68,6 +68,10 @@ export default function SkyView() {
   });
   const yaw = useRef(180);
   const pitch = useRef(DEFAULT_PITCH);
+  const yawTarget = useRef(180);
+  const pitchTarget = useRef(DEFAULT_PITCH);
+  const lastAimKey = useRef(0);
+  const anglePublishAcc = useRef(0);
   const fovTarget = useRef(SKY_FOV);
   const dragging = useRef(false);
   const lastPointer = useRef({ x: 0, y: 0 });
@@ -127,6 +131,8 @@ export default function SkyView() {
       lastPointer.current = { x: e.clientX, y: e.clientY };
       yaw.current -= dx * DEG_PER_PX;
       pitch.current = clamp(pitch.current + dy * DEG_PER_PX, -85, 88);
+      yawTarget.current = yaw.current;
+      pitchTarget.current = pitch.current;
     };
     const onUp = () => {
       dragging.current = false;
@@ -163,6 +169,8 @@ export default function SkyView() {
       const lat = observer?.lat ?? FALLBACK_LAT;
       yaw.current = lat >= 0 ? 180 : 0;
       pitch.current = DEFAULT_PITCH;
+      yawTarget.current = yaw.current;
+      pitchTarget.current = pitch.current;
       fovTarget.current = SKY_FOV;
       anim.current = 0;
       frameAcc.current = 1;
@@ -224,11 +232,46 @@ export default function SkyView() {
       groundAlpha = a;
       if (anim.current >= 1) phase.current = "on";
     } else if (ph === "on") {
+      // click-to-aim from the Sky now panel: ease toward the requested az/alt
+      const aim = useUIStore.getState().skyAim;
+      if (aim && aim.key !== lastAimKey.current) {
+        lastAimKey.current = aim.key;
+        yawTarget.current = aim.az;
+        pitchTarget.current = clamp(aim.alt, -85, 88);
+      }
+      const dYaw = ((yawTarget.current - yaw.current + 540) % 360) - 180;
+      const dPitch = pitchTarget.current - pitch.current;
+      if (Math.abs(dYaw) > 0.05 || Math.abs(dPitch) > 0.05) {
+        const k = Math.min(1, dt * 7);
+        yaw.current += dYaw * k;
+        pitch.current += dPitch * k;
+      }
+      // rebuild look pose after smoothing
+      const d2 = lookDirection(basis.current, yaw.current, pitch.current);
+      lookDir.current.set(d2[0], d2[1], d2[2]);
+      lookTarget.current.copy(skyPos.current).add(lookDir.current);
+      lookMat.current.lookAt(skyPos.current, lookTarget.current, zenith.current);
+      skyQuat.current.setFromRotationMatrix(lookMat.current);
+
       cam.position.copy(skyPos.current);
       cam.quaternion.copy(skyQuat.current);
       cam.fov = THREE.MathUtils.lerp(cam.fov, fovTarget.current, Math.min(1, dt * 6));
       cam.updateProjectionMatrix();
       groundAlpha = 1;
+
+      anglePublishAcc.current += dt;
+      if (anglePublishAcc.current >= 0.12) {
+        anglePublishAcc.current = 0;
+        const azNow = ((yaw.current % 360) + 360) % 360;
+        const altNow = pitch.current;
+        const st = useUIStore.getState();
+        if (
+          Math.abs(st.skyViewAz - azNow) > 0.4 ||
+          Math.abs(st.skyViewAlt - altNow) > 0.4
+        ) {
+          st.setSkyViewAngles(azNow, altNow);
+        }
+      }
     } else {
       anim.current = Math.min(1, anim.current + dt / TRANSITION_OUT);
       const a = smooth(anim.current);
