@@ -16,6 +16,7 @@ import {
   MIN_ZOOM,
   MAX_ZOOM,
   ZOOM_BUTTON_MULTIPLIER,
+  SKY_FOV_BUTTON_STEP,
 } from "../../constants/index";
 import Icon from "./common/Icon";
 import { useSettingsActions } from "@/app/hooks/useSettingsActions";
@@ -36,8 +37,31 @@ function SettingsButtons({ children, ...props }: DivProps) {
     (s) => s.setMobileTimeControllerOpen,
   );
   const setTargetZoom = usePlanetStore((s) => s.setTargetZoom);
+  const skyMode = useUIStore((s) => s.skyMode);
+  const setSkyFov = useUIStore((s) => s.setSkyFov);
   const { handleToggleFreecam, handleToggleFullscreen, isFullscreen } =
     useSettingsActions();
+
+  // Orbit: +/- move targetZoom (unchanged). Sky: +/- move the shared sky FOV
+  // target, the same clamp path the wheel uses in SkyView.
+  const zoomIn = () => {
+    if (skyMode) {
+      setSkyFov((prev) => prev - SKY_FOV_BUTTON_STEP);
+      return;
+    }
+    setTargetZoom((prev) =>
+      Math.max(prev - prev * ZOOM_BUTTON_MULTIPLIER, MIN_ZOOM),
+    );
+  };
+  const zoomOut = () => {
+    if (skyMode) {
+      setSkyFov((prev) => prev + SKY_FOV_BUTTON_STEP);
+      return;
+    }
+    setTargetZoom((prev) =>
+      Math.min(prev + prev * ZOOM_BUTTON_MULTIPLIER, MAX_ZOOM),
+    );
+  };
 
   const collapsed = isVisible
     ? "opacity-100 translate-x-0 pointer-events-auto"
@@ -54,19 +78,11 @@ function SettingsButtons({ children, ...props }: DivProps) {
           className={`flex flex-col items-end gap-2 transition duration-300 ${collapsed}`}
         >
           <Button
-            onClick={() =>
-              setTargetZoom((prev) =>
-                Math.max(prev - prev * ZOOM_BUTTON_MULTIPLIER, MIN_ZOOM),
-              )
-            }
+            onClick={zoomIn}
             icon={<Icon src={plusIcon} alt="Zoom In" />}
           />
           <Button
-            onClick={() =>
-              setTargetZoom((prev) =>
-                Math.min(prev + prev * ZOOM_BUTTON_MULTIPLIER, MAX_ZOOM),
-              )
-            }
+            onClick={zoomOut}
             icon={<Icon src={minusIcon} alt="Zoom Out" />}
           />
           <Button
@@ -110,19 +126,11 @@ function SettingsButtons({ children, ...props }: DivProps) {
           className={`flex flex-col items-end gap-1 transition duration-300 ${collapsed}`}
         >
           <Button
-            onClick={() =>
-              setTargetZoom((prev) =>
-                Math.max(prev - prev * ZOOM_BUTTON_MULTIPLIER, MIN_ZOOM),
-              )
-            }
+            onClick={zoomIn}
             icon={<Icon src={plusIcon} alt="Zoom In" />}
           />
           <Button
-            onClick={() =>
-              setTargetZoom((prev) =>
-                Math.min(prev + prev * ZOOM_BUTTON_MULTIPLIER, MAX_ZOOM),
-              )
-            }
+            onClick={zoomOut}
             icon={<Icon src={minusIcon} alt="Zoom Out" />}
           />
           <Button

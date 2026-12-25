@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { SKY_FOV_DEFAULT, SKY_FOV_MAX, SKY_FOV_MIN } from "../constants/ui";
 
 interface UIStore {
   isLoading: boolean;
@@ -57,6 +58,9 @@ interface UIStore {
   skyViewAz: number;
   skyViewAlt: number;
   setSkyViewAngles: (az: number, alt: number) => void;
+  // sky camera field-of-view target (degrees), shared by wheel and +/- buttons
+  skyFov: number;
+  setSkyFov: (val: number | ((prev: number) => number)) => void;
   skyAim: { az: number; alt: number; key: number } | null;
   setSkyAim: (az: number, alt: number) => void;
   // when set, the sky camera keeps following this body as the sim clock runs
@@ -131,6 +135,17 @@ export const useUIStore = create<UIStore>((set) => ({
   skyViewAz: 180,
   skyViewAlt: 22,
   setSkyViewAngles: (az, alt) => set({ skyViewAz: az, skyViewAlt: alt }),
+  skyFov: SKY_FOV_DEFAULT,
+  setSkyFov: (val) =>
+    set((state) => ({
+      skyFov: Math.min(
+        SKY_FOV_MAX,
+        Math.max(
+          SKY_FOV_MIN,
+          typeof val === "function" ? val(state.skyFov) : val,
+        ),
+      ),
+    })),
   skyAim: null,
   setSkyAim: (az, alt) => set({ skyAim: { az, alt, key: Date.now() } }),
   skyTrack: null,

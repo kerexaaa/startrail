@@ -22,6 +22,13 @@ export const MOBILE_DISMISS_ZOOM = 50;
 // Real time: one simulated second per real second (days per real second).
 export const REAL_TIME_MULTIPLIER = 1 / 86400;
 
+/** Sky camera field of view in degrees (smaller = tighter, "zoomed in") */
+export const SKY_FOV_DEFAULT = 68;
+export const SKY_FOV_MIN = 16;
+export const SKY_FOV_MAX = 90;
+export const SKY_FOV_WHEEL_STEP = 4;
+export const SKY_FOV_BUTTON_STEP = 6;
+
 export const SPEED_STEPS = [
   { label: "Real time", value: REAL_TIME_MULTIPLIER },
   { label: "1 hour/sec", value: 1 / 24 },

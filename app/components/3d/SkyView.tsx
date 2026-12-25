@@ -6,7 +6,13 @@ import * as THREE from "three";
 import * as Astronomy from "astronomy-engine";
 import { useUIStore } from "@/app/states/useUIStore";
 import { usePlanetStore } from "@/app/states/usePlanetStore";
-import { REAL_TIME_MULTIPLIER } from "@/app/constants/ui";
+import {
+  REAL_TIME_MULTIPLIER,
+  SKY_FOV_DEFAULT as SKY_FOV,
+  SKY_FOV_MIN as MIN_FOV,
+  SKY_FOV_MAX as MAX_FOV,
+  SKY_FOV_WHEEL_STEP,
+} from "@/app/constants/ui";
 import { getSimDays, simDateFromDays } from "@/app/utils/simClock";
 import { mapAuToUnits, earthRadiusToUnits } from "@/app/utils/scale";
 import {
@@ -39,10 +45,7 @@ const EYE_ABOVE_GROUND = 0.35;
 const GROUND_RADIUS = 3000;
 const TRANSITION_IN = 1.8;
 const TRANSITION_OUT = 1.2;
-const SKY_FOV = 68;
 const DEFAULT_PITCH = 22; // horizon sits in the lower third of the frame
-const MIN_FOV = 16;
-const MAX_FOV = 90;
 const DEG_PER_PX = 0.12;
 const MS_TO_JD_OFFSET = 2440587.5;
 const FALLBACK_LAT = 59.437;
@@ -84,7 +87,6 @@ export default function SkyView() {
   const savedSpeed = useRef<number | null>(null);
   const minorTmp = useRef<OrbitalOut>({ x: 0, y: 0, z: 0, r: 1 });
   const dirTmp = useRef(new THREE.Vector3());
-  const fovTarget = useRef(SKY_FOV);
   const dragging = useRef(false);
   const lastPointer = useRef({ x: 0, y: 0 });
 
@@ -156,11 +158,10 @@ export default function SkyView() {
     const onWheel = (e: WheelEvent) => {
       if (phase.current !== "on") return;
       e.preventDefault();
-      fovTarget.current = clamp(
-        fovTarget.current + Math.sign(e.deltaY) * 4,
-        MIN_FOV,
-        MAX_FOV,
-      );
+      // Shared target/clamp path with the +/- zoom buttons
+      useUIStore
+        .getState()
+        .setSkyFov((prev) => prev + Math.sign(e.deltaY) * SKY_FOV_WHEEL_STEP);
     };
     el.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
@@ -187,7 +188,7 @@ export default function SkyView() {
       pitch.current = DEFAULT_PITCH;
       yawTarget.current = yaw.current;
       pitchTarget.current = pitch.current;
-      fovTarget.current = SKY_FOV;
+      useUIStore.getState().setSkyFov(SKY_FOV);
       anim.current = 0;
       frameAcc.current = 1;
       phase.current = "enter";
@@ -343,7 +344,11 @@ export default function SkyView() {
 
       cam.position.copy(skyPos.current);
       cam.quaternion.copy(skyQuat.current);
-      cam.fov = THREE.MathUtils.lerp(cam.fov, fovTarget.current, Math.min(1, dt * 6));
+      cam.fov = THREE.MathUtils.lerp(
+        cam.fov,
+        useUIStore.getState().skyFov,
+        Math.min(1, dt * 6),
+      );
       cam.updateProjectionMatrix();
       groundAlpha = 1;
 
