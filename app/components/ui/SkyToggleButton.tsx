@@ -13,6 +13,12 @@ export default function SkyToggleButton() {
   const observer = useUIStore((s) => s.observer);
   const setObserver = useUIStore((s) => s.setObserver);
   const isFreeCam = useUIStore((s) => s.isFreeCam);
+  const isMobilePanelOpen = useUIStore(
+    (s) =>
+      s.isMobileSearchOpen ||
+      s.isMobileMenuOpen ||
+      s.isMobileTimeControllerOpen,
+  );
 
   const toggle = () => {
     if (skyMode) {
@@ -37,7 +43,7 @@ export default function SkyToggleButton() {
     }
   };
 
-  if (isFreeCam) return null;
+  if (isFreeCam || isMobilePanelOpen) return null;
 
   const lat = observer?.lat ?? FALLBACK.lat;
   const lon = observer?.lon ?? FALLBACK.lon;
@@ -45,7 +51,7 @@ export default function SkyToggleButton() {
   const lonStr = `${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}`;
 
   return (
-    <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1.5 pointer-events-none">
+    <div className="absolute top-4 lg:top-18 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1.5 pointer-events-none">
       <button
         type="button"
         data-refract="1.1" data-refract-bezel="18" data-refract-dispersion="0.02" data-refract-magnify="0.02"
