@@ -212,6 +212,8 @@ export default function SkyView() {
       exitFrom.current.fov = cam.fov;
       anim.current = 0;
       phase.current = "exit";
+      // Drop the sky FOV target on exit so re-entry inherits the default.
+      useUIStore.getState().setSkyFov(SKY_FOV);
       // restore the orbit-view speed unless the user picked another one in sky
       if (
         savedSpeed.current !== null &&

@@ -38,14 +38,19 @@ function SettingsButtons({ children, ...props }: DivProps) {
   );
   const setTargetZoom = usePlanetStore((s) => s.setTargetZoom);
   const skyMode = useUIStore((s) => s.skyMode);
+  const skyEngaged = useUIStore((s) => s.skyEngaged);
+  const isFreeCam = useUIStore((s) => s.isFreeCam);
   const setSkyFov = useUIStore((s) => s.setSkyFov);
   const { handleToggleFreecam, handleToggleFullscreen, isFullscreen } =
     useSettingsActions();
 
+  // Sky FOV zoom only while the sky camera is actually engaged, not in freecam.
+  const skyZoomActive = skyMode && skyEngaged && !isFreeCam;
+
   // Orbit: +/- move targetZoom (unchanged). Sky: +/- move the shared sky FOV
-  // target, the same clamp path the wheel uses in SkyView.
+  // target, the same clamp path the wheel and pinch use in Sky.
   const zoomIn = () => {
-    if (skyMode) {
+    if (skyZoomActive) {
       setSkyFov((prev) => prev - SKY_FOV_BUTTON_STEP);
       return;
     }
@@ -54,7 +59,7 @@ function SettingsButtons({ children, ...props }: DivProps) {
     );
   };
   const zoomOut = () => {
-    if (skyMode) {
+    if (skyZoomActive) {
       setSkyFov((prev) => prev + SKY_FOV_BUTTON_STEP);
       return;
     }
@@ -64,8 +69,9 @@ function SettingsButtons({ children, ...props }: DivProps) {
   };
 
   const collapsed = isVisible
-    ? "opacity-100 translate-x-0 pointer-events-auto"
+    ? `opacity-100 translate-x-0 ${isFreeCam ? "pointer-events-none" : "pointer-events-auto"}`
     : "opacity-0 translate-x-4 pointer-events-none";
+  const hidden = !isVisible || isFreeCam;
 
   return (
     <div {...props}>
@@ -75,6 +81,8 @@ function SettingsButtons({ children, ...props }: DivProps) {
           the bottom so nothing leaves an empty grid cell. */}
       <div className="hidden lg:flex flex-col items-end gap-2">
         <div
+          inert={hidden}
+          aria-hidden={hidden}
           className={`flex flex-col items-end gap-2 transition duration-300 ${collapsed}`}
         >
           <Button
@@ -123,6 +131,8 @@ function SettingsButtons({ children, ...props }: DivProps) {
           desktop-only camera/fullscreen/feedback/info buttons. */}
       <div className="lg:hidden flex flex-col items-end gap-1">
         <div
+          inert={hidden}
+          aria-hidden={hidden}
           className={`flex flex-col items-end gap-1 transition duration-300 ${collapsed}`}
         >
           <Button

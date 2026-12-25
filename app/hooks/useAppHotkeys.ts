@@ -2,7 +2,13 @@ import { useEffect } from "react";
 import { usePlanetStore } from "../states/usePlanetStore";
 import { toast } from "react-toastify";
 import { useUIStore } from "../states/useUIStore";
-import { MIN_ZOOM, MAX_ZOOM, ZOOM_SPEED_MULTIPLIER, MOBILE_DISMISS_ZOOM } from "../constants/index";
+import {
+  MIN_ZOOM,
+  MAX_ZOOM,
+  ZOOM_SPEED_MULTIPLIER,
+  MOBILE_DISMISS_ZOOM,
+  SKY_FOV_BUTTON_STEP,
+} from "../constants/index";
 
 export function useAppHotkeys() {
   const setFocusedPlanet = usePlanetStore((s) => s.setFocusedPlanet);
@@ -17,6 +23,12 @@ export function useAppHotkeys() {
   const setIsInfoOpen = useUIStore((s) => s.setIsInfoOpen);
 
   useEffect(() => {
+    // Sky view owns wheel/pinch zoom while it is entering, active or exiting.
+    const isSkyActive = () => {
+      const ui = useUIStore.getState();
+      return ui.skyMode || ui.skyEngaged;
+    };
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "F1") {
         event.preventDefault();
@@ -45,12 +57,20 @@ export function useAppHotkeys() {
         (event.ctrlKey && event.key === "+")
       ) {
         event.preventDefault();
-        setTargetZoom((prev) => Math.max(2, prev - 2));
+        if (isSkyActive()) {
+          useUIStore.getState().setSkyFov((prev) => prev - SKY_FOV_BUTTON_STEP);
+        } else {
+          setTargetZoom((prev) => Math.max(2, prev - 2));
+        }
       }
 
       if (event.ctrlKey && event.key === "-") {
         event.preventDefault();
-        setTargetZoom((prev) => Math.min(100, prev + 2));
+        if (isSkyActive()) {
+          useUIStore.getState().setSkyFov((prev) => prev + SKY_FOV_BUTTON_STEP);
+        } else {
+          setTargetZoom((prev) => Math.min(100, prev + 2));
+        }
       }
 
       if (event.key === "Escape") {
@@ -76,6 +96,10 @@ export function useAppHotkeys() {
     };
 
     const handleWheel = (event: WheelEvent) => {
+      // SkyView's canvas listener handles wheel zoom in sky; do not also move
+      // the orbit targetZoom or double-handle the same event.
+      if (isSkyActive()) return;
+
       event.preventDefault();
 
       setTargetZoom((prevZoom) => {
@@ -91,13 +115,20 @@ export function useAppHotkeys() {
 
     let initialPinchDistance: number | null = null;
     let initialZoomValue = 50;
+    let initialSkyFovValue = 0;
+    let pinchInSky = false;
 
     const handleTouchStart = (event: TouchEvent) => {
       if (event.touches.length === 2) {
         const t1 = event.touches[0];
         const t2 = event.touches[1];
         initialPinchDistance = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
-        initialZoomValue = usePlanetStore.getState().targetZoom;
+        pinchInSky = isSkyActive();
+        if (pinchInSky) {
+          initialSkyFovValue = useUIStore.getState().skyFov;
+        } else {
+          initialZoomValue = usePlanetStore.getState().targetZoom;
+        }
       }
     };
 
@@ -111,14 +142,20 @@ export function useAppHotkeys() {
 
         if (initialPinchDistance > 0 && currentDistance > 0) {
           const ratio = initialPinchDistance / currentDistance;
-          const newZoom = initialZoomValue * ratio;
-          setTargetZoom(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom)));
+          if (pinchInSky) {
+            // Same shared target/clamp path as sky wheel and +/- buttons.
+            useUIStore.getState().setSkyFov(initialSkyFovValue * ratio);
+          } else {
+            const newZoom = initialZoomValue * ratio;
+            setTargetZoom(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom)));
+          }
         }
       }
     };
 
     const handleTouchEnd = () => {
       initialPinchDistance = null;
+      pinchInSky = false;
     };
 
     window.addEventListener("keydown", handleKeyDown);

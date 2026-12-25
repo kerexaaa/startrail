@@ -13,7 +13,7 @@ import { useAppHotkeys } from "./hooks/useAppHotkeys";
 import BodyInfo from "./components/ui/BodyInfo/BodyInfo";
 import InfoModal from "./components/ui/InfoModal";
 import FeedbackModal from "./components/ui/FeedbackModal";
-import { LOAD_SCENE, FALLBACK_FOCUS_ZOOM, UNFOCUS_MIN_ZOOM, UNFOCUS_ZOOM_MULTIPLIER, DEFAULT_ZOOM, MOBILE_DISMISS_ZOOM } from "./constants";
+import { LOAD_SCENE, FALLBACK_FOCUS_ZOOM, UNFOCUS_MIN_ZOOM, UNFOCUS_ZOOM_MULTIPLIER, DEFAULT_ZOOM, MOBILE_DISMISS_ZOOM, SKY_FOV_DEFAULT } from "./constants";
 import SearchButton from "./components/ui/SearchPanel/SearchButton";
 import MenuButton from "./components/ui/Menu/MenuButton";
 import TimeControllerWrapper from "./components/ui/TimeController/TimeControllerWrapper";
@@ -103,7 +103,7 @@ export default function Home() {
                 }
               }}
               dpr={[1, 1.5]}
-              camera={{ position: [0, 100, 200], fov: 68, near: 0.1, far: 10000 }}
+              camera={{ position: [0, 100, 200], fov: SKY_FOV_DEFAULT, near: 0.1, far: 10000 }}
               shadows
             >
               <Suspense fallback={<LoadingHandle />}>
@@ -132,11 +132,13 @@ export default function Home() {
       )}
 
       <div
+        inert={isFreeCam}
+        aria-hidden={isFreeCam}
         className={`absolute inset-0 z-30 pointer-events-none transition-opacity duration-300 ${
           isFreeCam ? "opacity-0" : "opacity-100"
         }`}
       >
-        <div className="pointer-events-auto">
+        <div className={isFreeCam ? "pointer-events-none" : "pointer-events-auto"}>
           <SettingsButtons className="absolute bottom-4 lg:bottom-8 right-4 lg:right-8 flex flex-col items-end gap-3" />
           <SearchButton />
           <TimeControllerWrapper />
