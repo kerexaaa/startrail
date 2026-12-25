@@ -71,7 +71,7 @@ export const orbitPositions = (b: MinorBody) => {
   const ci = Math.cos(inc);
   const si = Math.sin(inc);
 
-  for (let k = 0; k < ORBIT_SEGMENTS; k++) {
+  for (let k = 0; k <= ORBIT_SEGMENTS; k++) {
     const E = (k / ORBIT_SEGMENTS) * Math.PI * 2;
     const r = b.a * (1 - b.e * Math.cos(E));
     const nu = Math.atan2(q * Math.sin(E), Math.cos(E) - b.e);
