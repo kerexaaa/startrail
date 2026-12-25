@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { getCameraInputOwner } from "../utils/cameraInput";
 import { SKY_FOV_DEFAULT, SKY_FOV_MAX, SKY_FOV_MIN } from "../constants/ui";
 
 interface UIStore {
@@ -84,7 +85,10 @@ export const useUIStore = create<UIStore>((set) => ({
   setIsLoading: (val) => set({ isLoading: val }),
 
   isFreeCam: false,
-  setIsFreeCam: (val) => set({ isFreeCam: val }),
+  setIsFreeCam: (val) =>
+    set((state) =>
+      val && getCameraInputOwner(state) === "sky" ? {} : { isFreeCam: val },
+    ),
 
   isFullscreen: false,
   setIsFullscreen: (val) => set({ isFullscreen: val }),

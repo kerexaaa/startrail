@@ -3,6 +3,7 @@ import { Slide, toast } from "react-toastify";
 import { useUIStore } from "@/app/states/useUIStore";
 import { usePlanetStore } from "@/app/states/usePlanetStore";
 import { useIsTouchDevice } from "@/app/hooks/useIsTouchDevice";
+import { getCameraInputOwner } from "@/app/utils/cameraInput";
 
 export function useSettingsActions() {
   const setIsFreeCam = useUIStore((s) => s.setIsFreeCam);
@@ -17,6 +18,12 @@ export function useSettingsActions() {
 
   const handleToggleFreecam = useCallback(
     (closeMobileMenu = false) => {
+      // Freecam and Sky share the camera; never enter freecam while sky owns it
+      // (including enter/exit transitions).
+      if (getCameraInputOwner(useUIStore.getState()) === "sky") {
+        if (closeMobileMenu) setMobileMenuOpen(false);
+        return;
+      }
       setIsFreeCam(true);
       setFocusedPlanet(null);
       setSearchTarget("");

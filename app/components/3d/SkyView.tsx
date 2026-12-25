@@ -25,6 +25,7 @@ import {
   setSkyHorizonInactive,
 } from "@/app/utils/skyState";
 import { getSkyBody } from "@/app/utils/skyBodies";
+import { getCameraInputOwner } from "@/app/utils/cameraInput";
 import {
   MINOR_BODIES,
   eclipticPosition,
@@ -133,13 +134,16 @@ export default function SkyView() {
 
   useEffect(() => {
     const el = gl.domElement;
+    const canLook = () =>
+      phase.current === "on" &&
+      getCameraInputOwner(useUIStore.getState()) === "sky";
     const onDown = (e: PointerEvent) => {
-      if (phase.current !== "on") return;
+      if (!canLook()) return;
       dragging.current = true;
       lastPointer.current = { x: e.clientX, y: e.clientY };
     };
     const onMove = (e: PointerEvent) => {
-      if (!dragging.current || phase.current !== "on") return;
+      if (!dragging.current || !canLook()) return;
       const dx = e.clientX - lastPointer.current.x;
       const dy = e.clientY - lastPointer.current.y;
       lastPointer.current = { x: e.clientX, y: e.clientY };
@@ -156,12 +160,12 @@ export default function SkyView() {
       dragging.current = false;
     };
     const onWheel = (e: WheelEvent) => {
-      if (phase.current !== "on") return;
+      const st = useUIStore.getState();
+      if (getCameraInputOwner(st) !== "sky") return;
       e.preventDefault();
-      // Shared target/clamp path with the +/- zoom buttons
-      useUIStore
-        .getState()
-        .setSkyFov((prev) => prev + Math.sign(e.deltaY) * SKY_FOV_WHEEL_STEP);
+      // Shared target/clamp path with the +/- zoom buttons. Applies through
+      // enter/on/exit so sky wheel input is never dropped or sent to orbit zoom.
+      st.setSkyFov((prev) => prev + Math.sign(e.deltaY) * SKY_FOV_WHEEL_STEP);
     };
     el.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);

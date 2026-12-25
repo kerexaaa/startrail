@@ -20,6 +20,7 @@ import {
 } from "../../constants/index";
 import Icon from "./common/Icon";
 import { useSettingsActions } from "@/app/hooks/useSettingsActions";
+import { getCameraInputOwner } from "@/app/utils/cameraInput";
 
 interface DivProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
@@ -37,32 +38,30 @@ function SettingsButtons({ children, ...props }: DivProps) {
     (s) => s.setMobileTimeControllerOpen,
   );
   const setTargetZoom = usePlanetStore((s) => s.setTargetZoom);
-  const skyMode = useUIStore((s) => s.skyMode);
-  const skyEngaged = useUIStore((s) => s.skyEngaged);
   const isFreeCam = useUIStore((s) => s.isFreeCam);
   const setSkyFov = useUIStore((s) => s.setSkyFov);
+  const inputOwner = useUIStore(getCameraInputOwner);
   const { handleToggleFreecam, handleToggleFullscreen, isFullscreen } =
     useSettingsActions();
 
-  // Sky FOV zoom only while the sky camera is actually engaged, not in freecam.
-  const skyZoomActive = skyMode && skyEngaged && !isFreeCam;
-
-  // Orbit: +/- move targetZoom (unchanged). Sky: +/- move the shared sky FOV
-  // target, the same clamp path the wheel and pinch use in Sky.
+  // Orbit: +/- move targetZoom. Sky (enter/active/exit): +/- move the shared
+  // sky FOV target, the same clamp path the wheel and pinch use in Sky.
   const zoomIn = () => {
-    if (skyZoomActive) {
+    if (inputOwner === "sky") {
       setSkyFov((prev) => prev - SKY_FOV_BUTTON_STEP);
       return;
     }
+    if (inputOwner !== "orbit") return;
     setTargetZoom((prev) =>
       Math.max(prev - prev * ZOOM_BUTTON_MULTIPLIER, MIN_ZOOM),
     );
   };
   const zoomOut = () => {
-    if (skyZoomActive) {
+    if (inputOwner === "sky") {
       setSkyFov((prev) => prev + SKY_FOV_BUTTON_STEP);
       return;
     }
+    if (inputOwner !== "orbit") return;
     setTargetZoom((prev) =>
       Math.min(prev + prev * ZOOM_BUTTON_MULTIPLIER, MAX_ZOOM),
     );

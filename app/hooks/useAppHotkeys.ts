@@ -3,6 +3,10 @@ import { usePlanetStore } from "../states/usePlanetStore";
 import { toast } from "react-toastify";
 import { useUIStore } from "../states/useUIStore";
 import {
+  getCameraInputOwner,
+  type CameraInputOwner,
+} from "../utils/cameraInput";
+import {
   MIN_ZOOM,
   MAX_ZOOM,
   ZOOM_SPEED_MULTIPLIER,
@@ -23,12 +27,6 @@ export function useAppHotkeys() {
   const setIsInfoOpen = useUIStore((s) => s.setIsInfoOpen);
 
   useEffect(() => {
-    // Sky view owns wheel/pinch zoom while it is entering, active or exiting.
-    const isSkyActive = () => {
-      const ui = useUIStore.getState();
-      return ui.skyMode || ui.skyEngaged;
-    };
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "F1") {
         event.preventDefault();
@@ -57,18 +55,20 @@ export function useAppHotkeys() {
         (event.ctrlKey && event.key === "+")
       ) {
         event.preventDefault();
-        if (isSkyActive()) {
+        const owner = getCameraInputOwner(useUIStore.getState());
+        if (owner === "sky") {
           useUIStore.getState().setSkyFov((prev) => prev - SKY_FOV_BUTTON_STEP);
-        } else {
+        } else if (owner === "orbit") {
           setTargetZoom((prev) => Math.max(2, prev - 2));
         }
       }
 
       if (event.ctrlKey && event.key === "-") {
         event.preventDefault();
-        if (isSkyActive()) {
+        const owner = getCameraInputOwner(useUIStore.getState());
+        if (owner === "sky") {
           useUIStore.getState().setSkyFov((prev) => prev + SKY_FOV_BUTTON_STEP);
-        } else {
+        } else if (owner === "orbit") {
           setTargetZoom((prev) => Math.min(100, prev + 2));
         }
       }
@@ -96,11 +96,15 @@ export function useAppHotkeys() {
     };
 
     const handleWheel = (event: WheelEvent) => {
-      // SkyView's canvas listener handles wheel zoom in sky; do not also move
-      // the orbit targetZoom or double-handle the same event.
-      if (isSkyActive()) return;
+      const owner = getCameraInputOwner(useUIStore.getState());
+      // SkyView's canvas listener handles wheel zoom through enter/on/exit;
+      // never mutate the orbit targetZoom while sky owns input.
+      if (owner === "sky") return;
 
       event.preventDefault();
+      // Freecam drives the camera directly; consume the wheel without
+      // writing to the orbit zoom target.
+      if (owner === "freecam") return;
 
       setTargetZoom((prevZoom) => {
         const zoomDelta = prevZoom * ZOOM_SPEED_MULTIPLIER;
@@ -116,19 +120,17 @@ export function useAppHotkeys() {
     let initialPinchDistance: number | null = null;
     let initialZoomValue = 50;
     let initialSkyFovValue = 0;
-    let pinchInSky = false;
+    let pinchOwner: CameraInputOwner = "orbit";
 
     const handleTouchStart = (event: TouchEvent) => {
       if (event.touches.length === 2) {
         const t1 = event.touches[0];
         const t2 = event.touches[1];
         initialPinchDistance = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
-        pinchInSky = isSkyActive();
-        if (pinchInSky) {
-          initialSkyFovValue = useUIStore.getState().skyFov;
-        } else {
-          initialZoomValue = usePlanetStore.getState().targetZoom;
-        }
+        const ui = useUIStore.getState();
+        pinchOwner = getCameraInputOwner(ui);
+        initialSkyFovValue = ui.skyFov;
+        initialZoomValue = usePlanetStore.getState().targetZoom;
       }
     };
 
@@ -141,21 +143,34 @@ export function useAppHotkeys() {
         const currentDistance = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
 
         if (initialPinchDistance > 0 && currentDistance > 0) {
+          const ui = useUIStore.getState();
+          const owner = getCameraInputOwner(ui);
+          if (owner !== pinchOwner) {
+            // Ownership changed mid-pinch (e.g. sky entered or exited): rebase
+            // so the gesture never writes to a camera that no longer owns input.
+            pinchOwner = owner;
+            initialPinchDistance = currentDistance;
+            initialSkyFovValue = ui.skyFov;
+            initialZoomValue = usePlanetStore.getState().targetZoom;
+            return;
+          }
+
           const ratio = initialPinchDistance / currentDistance;
-          if (pinchInSky) {
+          if (owner === "sky") {
             // Same shared target/clamp path as sky wheel and +/- buttons.
-            useUIStore.getState().setSkyFov(initialSkyFovValue * ratio);
-          } else {
+            ui.setSkyFov(initialSkyFovValue * ratio);
+          } else if (owner === "orbit") {
             const newZoom = initialZoomValue * ratio;
             setTargetZoom(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom)));
           }
+          // freecam consumes the gesture without touching zoom targets
         }
       }
     };
 
     const handleTouchEnd = () => {
       initialPinchDistance = null;
-      pinchInSky = false;
+      pinchOwner = "orbit";
     };
 
     window.addEventListener("keydown", handleKeyDown);
